@@ -1,4 +1,4 @@
-# SahabatUMKM pengembangan PRD dan pengujian Week 11
+#  pengujian Week 11
 
 
 
@@ -20,16 +20,9 @@ npm run test:coverage:
 
 ```
 
-Vitest menjalankan unit test dan Supertest menjalankan request API. Pada pengujian default, koneksi PostgreSQL dan Gemini diganti dengan mock. Fixtures tersedia di `tests/fixtures/data.js`. Setup menolak pemanggilan koneksi eksternal yang belum diberi mock. File backend yang belum tercakup tetap dihitung oleh konfigurasi coverage. Laporan HTML berada pada `coverage/index.html` setelah perintah coverage berhasil.
 
-Pengujian PostgreSQL terpisah memerlukan database khusus.
 
-```powershell
-$env:TEST_DATABASE_URL='postgresql://USER:PASSWORD@localhost:5432/sahabatumkm_test'
-npm run test:database
-```
 
-Dokumentasi tugas berada pada [tugas/week11-tugas.md](tugas/week11-tugas.md). Status saat pengerjaan masih memerlukan eksekusi Vitest, coverage, uji PostgreSQL, dan tiga screenshot asli. Instalasi dependency dibatasi akses jaringan dan socket localhost pada lingkungan pengerjaan. Pemeriksaan tambahan melalui Express tanpa socket berhasil sebanyak 21 pemeriksaan. Lockfile sudah lolos `npm ci --dry-run --offline --ignore-scripts`.
 
 ---
 
