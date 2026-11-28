@@ -1,12 +1,14 @@
 const geminiService = require('../service/gemini.service');
 const UsahaModel = require('../models/usaha.model');
 const ProdukModel = require('../models/produkModel');
+const localReply = require('../service/localReply.service');
 
 /**
  * Render halaman chat (GET /chat)
  * Data usaha dimuat server-side untuk greeting awal.
  */
 async function tampilkanChat(req, res) {
+  if (!req.session.history) req.renewSession();
   const usaha = await UsahaModel.getUsaha();
   res.render('chat', {
     appName: 'SahabatUMKM',
@@ -37,35 +39,32 @@ async function chat(req, res) {
   // Ambil daftar produk sebagai konteks tambahan
   const produkList = await ProdukModel.getAll();
 
-  // Kirim ke Gemini — tangani error API secara spesifik
+  if (!req.session.history) req.renewSession();
+  if (req.session.busy) return res.status(409).json({ success: false, message: 'Tunggu balasan sebelumnya selesai.' });
+
+  const directReply = localReply.answer(message, usaha, produkList, req.session.history);
+  if (directReply) {
+    req.session.history.push({ role: 'user', text: message }, { role: 'model', text: directReply });
+    req.session.history = req.session.history.slice(-12);
+    return res.json({ success: true, data: { reply: directReply, source: 'database' } });
+  }
+
+  req.session.busy = true;
+  // Kirim ke Gemini - tangani error API secara spesifik
   try {
-    const reply = await geminiService.sendMessage(message, usaha, produkList);
+    const reply = await geminiService.sendMessage(message, usaha, produkList, req.session.history);
+    req.session.history.push({ role: 'user', text: message }, { role: 'model', text: reply });
+    req.session.history = req.session.history.slice(-12);
     return res.json({ success: true, data: { reply } });
   } catch (error) {
     console.error('[CHAT] Error dari Gemini API:', error.message);
 
-    let userMessage =
-      'Maaf, asisten AI sedang tidak tersedia. Silakan coba beberapa saat lagi.';
-
-    if (error.message.includes('GEMINI_API_KEY')) {
-      userMessage =
-        'Layanan AI belum dikonfigurasi. Silakan hubungi pemilik usaha untuk mengatur API key.';
-    } else if (
-      error.message.includes('RESOURCE_EXHAUSTED') ||
-      error.message.includes('quota') ||
-      error.message.includes('limit')
-    ) {
-      userMessage =
-        'Layanan AI sedang mencapai batas penggunaan. Silakan coba lagi beberapa saat lagi.';
-    } else if (
-      error.message.includes('SAFETY') ||
-      error.message.includes('blocked')
-    ) {
-      userMessage =
-        'Pesan Anda tidak dapat diproses karena melanggar kebijakan keamanan. Silakan ajukan pertanyaan lain.';
-    }
-
-    return res.status(503).json({ success: false, message: userMessage });
+    const reply = localReply.fallback(message, usaha, produkList, req.session.history);
+    req.session.history.push({ role: 'user', text: message }, { role: 'model', text: reply });
+    req.session.history = req.session.history.slice(-12);
+    return res.json({ success: true, data: { reply, source: 'fallback', degraded: true } });
+  } finally {
+    req.session.busy = false;
   }
 }
 

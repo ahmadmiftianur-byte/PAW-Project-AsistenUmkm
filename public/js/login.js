@@ -1,0 +1,1 @@
+bindForm('login', async data => { await api('/api/login', 'POST', data); location.href = '/pemilik'; });

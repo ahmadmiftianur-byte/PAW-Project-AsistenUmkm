@@ -4,7 +4,7 @@ const UsahaModel = {
   /** Ambil data usaha aktif (satu record pertama) */
   async getUsaha() {
     const { rows } = await db.query(
-      'SELECT id, nama, deskripsi, jam_buka, lokasi, gaya_bahasa, updated_at FROM usaha ORDER BY id ASC LIMIT 1'
+      'SELECT * FROM usaha ORDER BY id ASC LIMIT 1'
     );
     return rows[0] || null;
   },

@@ -26,7 +26,7 @@ const ReservasiModel = {
    */
   async cekSlot(tanggal, jam) {
     const { rows } = await db.query(
-      'SELECT id FROM reservasi WHERE tanggal = $1 AND jam = $2',
+      "SELECT id FROM reservasi WHERE tanggal = $1 AND jam = $2 AND status <> 'dibatalkan'",
       [tanggal, jam]
     );
     return rows.length > 0;

@@ -39,7 +39,8 @@ function validateChatInput(req, res, next) {
     });
   }
 
-  const trimmed = String(message).trim();
+  if (typeof message !== 'string') return res.status(400).json({ success: false, message: 'Pesan harus berupa teks.' });
+  const trimmed = message.trim();
 
   // 2. Pesan tidak boleh kosong
   if (trimmed.length === 0) {

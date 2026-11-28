@@ -15,8 +15,8 @@ function validasiProduk(body) {
   if (!nama) errors.push('Nama produk wajib diisi.');
   if (nama.length > 150) errors.push('Nama produk maksimal 150 karakter.');
   if (!kategori) errors.push('Kategori wajib diisi.');
-  if (!Number.isFinite(harga) || harga <= 0) errors.push('Harga harus berupa angka lebih dari 0.');
-  if (!Number.isInteger(stok) || stok < 0) errors.push('Stok harus berupa bilangan bulat minimal 0.');
+  if (body.harga === '' || body.harga == null || !Number.isFinite(harga) || harga <= 0) errors.push('Harga harus berupa angka lebih dari 0.');
+  if (body.stok === '' || body.stok == null || !Number.isInteger(stok) || stok < 0) errors.push('Stok harus berupa bilangan bulat minimal 0.');
 
   return { errors, data: { nama, kategori, harga, stok, deskripsi } };
 }

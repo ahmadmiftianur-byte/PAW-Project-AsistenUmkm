@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruang Pemilik | SahabatUMKM</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main class="container workspace">
+<h1>Ruang Pemilik</h1>
+<p>
+<a href="/pengaturan">Profil usaha</a> · <a href="/alat">Panduan, jadwal, FAQ dan konten</a> · <a href="/reservasi">Reservasi</a> · <a href="/produk">Kelola produk</a>
+</p>
+<button id="logout">Keluar</button>
+<h2>Pesan pelanggan</h2>
+<p>Pesan baru ditandai Belum ditangani. Halaman memeriksa pesan baru setiap 30 detik.</p>
+<p id="notification" role="status">
+</p>
+<div id="inbox">
+<% eskalasi.forEach(item => { %>
+<article class="settings-card">
+<h3>
+<%= item.nama %>
+</h3>
+<p>
+<%= item.kontak %>
+</p>
+<p>
+<%= item.pesan %>
+</p>
+<p>
+<%= item.selesai ? 'Selesai' : 'Belum ditangani' %>
+</p>
+<% if (!item.selesai) { %>
+<button data-done="<%= item.id %>">Tandai selesai</button>
+<% } %>
+</article>
+<% }) %>
+</div>
+<h2>Ubah password</h2>
+<form id="password">
+<label>Password lama<input type="password" name="lama" required autocomplete="current-password">
+</label>
+<label>Password baru minimal 12 karakter<input type="password" name="baru" required minlength="12" maxlength="200" autocomplete="new-password">
+</label>
+<button>Simpan password</button>
+</form>
+<p id="feedback" role="status" aria-live="polite">
+</p>
+</main>
+<script src="/js/common.js">
+</script>
+<script src="/js/pemilik.js">
+</script>
+</body>
+</html>

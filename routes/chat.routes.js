@@ -6,6 +6,6 @@ const validateChatInput = require('../middlewares/validateChatInput');
 router.get('/chat', chatController.tampilkanChat);
 
 // Endpoint API chatbot — middleware validasi input wajib dari dosen (POST /api/chat)
-router.post('/api/chat', validateChatInput, chatController.chat);
+router.post('/api/chat', require('../middlewares/rateLimit'), validateChatInput, chatController.chat);
 
 module.exports = router;

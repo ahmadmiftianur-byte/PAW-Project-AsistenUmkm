@@ -1,4 +1,5 @@
 const ReservasiModel = require('../models/reservasi.model');
+const booking = require('../service/booking.service');
 
 /** Render halaman daftar reservasi (GET /reservasi) */
 async function tampilkanReservasi(req, res) {
@@ -15,6 +16,7 @@ async function tampilkanReservasi(req, res) {
 /** Ambil semua / filter reservasi sebagai JSON (GET /api/reservasi) */
 async function getReservasi(req, res) {
   const { tanggal } = req.query;
+  if (tanggal && !/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) return res.status(400).json({ success: false, message: 'Format tanggal tidak valid.' });
   const data = tanggal
     ? await ReservasiModel.getByTanggal(tanggal)
     : await ReservasiModel.getAll();
@@ -23,40 +25,9 @@ async function getReservasi(req, res) {
 
 /** Buat reservasi baru (POST /api/reservasi) — cek slot double booking (F-07) */
 async function createReservasi(req, res) {
-  const { nama_pelanggan, layanan, tanggal, jam, catatan } = req.body;
+  const result = await booking.book(req.body);
+  return res.status(result.status).json({ success: result.status === 201, ...result });
 
-  if (!nama_pelanggan || !String(nama_pelanggan).trim()) {
-    return res.status(400).json({ success: false, message: 'Nama pelanggan wajib diisi.' });
-  }
-  if (!tanggal) {
-    return res.status(400).json({ success: false, message: 'Tanggal wajib diisi.' });
-  }
-  if (!jam) {
-    return res.status(400).json({ success: false, message: 'Jam wajib diisi.' });
-  }
-
-  // Cek double booking sebelum menyimpan
-  const slotTerpakai = await ReservasiModel.cekSlot(tanggal, jam);
-  if (slotTerpakai) {
-    return res.status(409).json({
-      success: false,
-      message: `Slot pada tanggal ${tanggal} pukul ${jam} sudah dipesan. Silakan pilih waktu lain.`,
-    });
-  }
-
-  const reservasi = await ReservasiModel.create({
-    nama_pelanggan: String(nama_pelanggan).trim(),
-    layanan: layanan ? String(layanan).trim() : null,
-    tanggal,
-    jam,
-    catatan: catatan ? String(catatan).trim() : null,
-  });
-
-  return res.status(201).json({
-    success: true,
-    message: 'Reservasi berhasil dibuat.',
-    data: reservasi,
-  });
 }
 
 /** Update status reservasi (PATCH /api/reservasi/:id/status) */

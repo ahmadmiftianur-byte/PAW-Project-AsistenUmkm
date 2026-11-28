@@ -13,7 +13,13 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use((req, res, next) => { req.body = req.body || {}; next(); });
+const { sessionMiddleware, requireJson } = require('./middlewares/session');
+app.use(sessionMiddleware);
+app.use(requireJson);
 app.use(logger);
+app.use('/', require('./routes/owner.routes'));
+app.use('/', require('./routes/tools.routes'));
 
 app.use('/', require('./routes/homeRoutes'));
 app.use('/api/status', require('./routes/statusRoutes'));

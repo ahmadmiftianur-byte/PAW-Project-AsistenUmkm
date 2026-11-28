@@ -24,11 +24,15 @@ function getGenAI() {
  * @param {string} systemInstruction - Instruksi sistem untuk membatasi peran AI
  */
 function getModel(systemInstruction) {
-  const genAI = getGenAI();
-  return genAI.getGenerativeModel({
-    model: process.env.GEMINI_MODEL || 'gemini-2.0-flash',
-    systemInstruction,
-  });
+  return getModelForName(systemInstruction, process.env.GEMINI_MODEL || 'gemini-3.8-flash');
 }
 
-module.exports = { getModel };
+function getModelForName(systemInstruction, modelName) {
+  const genAI = getGenAI();
+  return genAI.getGenerativeModel({
+    model: modelName,
+    systemInstruction,
+  }, { timeout: 15000 });
+}
+
+module.exports = { getModel, getModelForName };

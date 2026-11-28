@@ -1,0 +1,29 @@
+<div class="workflow">
+  <details id="bookingPanel">
+    <summary>Reservasi</summary>
+    <p>Waktu dalam WIB. Pilih slot lalu periksa ringkasan sebelum menyimpan.</p>
+    <form id="bookingForm">
+      <label>Nama<input name="nama_pelanggan" required maxlength="150" autocomplete="name"></label>
+      <label>Layanan<input name="layanan" required maxlength="150"></label>
+      <label>Tanggal<input type="date" name="tanggal" id="bookingDate" required></label>
+      <label>Slot tersedia<select name="jam" id="bookingTime" required><option value="">Pilih tanggal dahulu</option></select></label>
+      <label>Catatan<textarea name="catatan" maxlength="1000"></textarea></label>
+      <button>Periksa ringkasan</button>
+    </form>
+    <div id="bookingReview" hidden>
+      <p id="bookingSummary"></p>
+      <button id="bookingConfirm">Konfirmasi dan simpan</button>
+      <button id="bookingBack">Ubah pilihan</button>
+    </div>
+  </details>
+  <details>
+    <summary>Hubungi Pemilik</summary>
+    <form id="escalationForm">
+      <label>Nama<input name="nama" required maxlength="150"></label>
+      <label>Kontak untuk dihubungi<input name="kontak" required maxlength="150" placeholder="Telepon atau email"></label>
+      <label>Pesan<textarea name="pesan" required maxlength="1000"></textarea></label>
+      <button>Kirim ke pemilik</button>
+    </form>
+  </details>
+  <p id="workflowStatus" role="status" aria-live="polite"></p>
+</div>

@@ -1,0 +1,17 @@
+async function api(url, method = 'GET', body) {
+  const response = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || 'Permintaan gagal.');
+  return data;
+}
+function feedback(message) { document.getElementById('feedback').textContent = message; }
+function bindForm(id, action) {
+  document.getElementById(id).addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = event.target.querySelector('button');
+    button.disabled = true;
+    try { await action(Object.fromEntries(new FormData(event.target)), event.target); }
+    catch (error) { feedback(error.message); }
+    finally { button.disabled = false; }
+  });
+}

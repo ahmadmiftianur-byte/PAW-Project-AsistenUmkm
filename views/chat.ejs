@@ -55,7 +55,7 @@
 
           <div class="chat-divider"></div>
 
-          <a href="/reservasi" class="btn-outline btn-sm btn-block" style="text-align:center;">📅 Lihat Reservasi</a>
+          <%- include('partials/chat-workflow') %>
         </aside>
 
         <!-- Chat Utama -->
@@ -90,6 +90,7 @@
     </div>
   </main>
 
+  <script src="/js/chat-workflow.js" defer></script>
   <script>
     // ============================================================
     // State & Elements
@@ -178,6 +179,7 @@
       const trimmed = text.trim();
       if (!trimmed) return;
 
+      if (/reservasi|pesan.*slot/i.test(trimmed)) document.getElementById('bookingPanel').open = true;
       chatInput.value = '';
       chatInput.style.height = 'auto';
       sendBtn.disabled = true;

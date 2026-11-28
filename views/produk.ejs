@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Kelola Produk | SahabatUMKM</title><link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/navbar') %>
+  <main class="container workspace">
+    <h1>Kelola Produk</h1>
+    <form id="produkForm">
+      <input name="id" type="hidden">
+      <%- include('partials/poduckFormFields') %>
+      <button>Simpan produk</button><button type="button" id="reset">Batal edit</button>
+    </form>
+    <p id="feedback" role="status"></p>
+    <h2>Daftar produk</h2><div id="produkList"></div>
+  </main>
+  <script src="/js/common.js"></script><script src="/js/produk.js"></script>
+</body>
+</html>

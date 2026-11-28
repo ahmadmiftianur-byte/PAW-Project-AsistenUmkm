@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panduan dan Alat Usaha | SahabatUMKM</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main class="container workspace">
+<h1>Panduan dan Alat Usaha</h1>
+<section class="settings-card">
+<h2>Mulai menggunakan SahabatUMKM</h2>
+<ol>
+<li>Isi nama usaha, lokasi, jam operasional dan gaya bahasa pada <a href="/pengaturan">Profil usaha</a>.</li>
+<li>Tambahkan menu dan harga melalui katalog.</li>
+<li>Atur slot reservasi dan FAQ melalui formulir di bawah. Jam slot memakai WIB.</li>
+<li>Periksa balasan melalui <a href="/chat">chat pelanggan</a>, lalu coba satu reservasi.</li>
+<li>Bagikan alamat halaman chat kepada pelanggan dan periksa pesan masuk di Ruang Pemilik.</li>
+</ol>
+<p>Reservasi memakai satu slot per usaha. Durasi berlaku untuk semua layanan. Jadwal baru memengaruhi pemesanan berikutnya, sehingga reservasi lama perlu diperiksa sebelum mengubah jadwal.</p>
+</section>
+<section class="settings-card">
+<h2>Jadwal reservasi dan FAQ</h2>
+<form id="jadwal">
+<label>Jam buka WIB<input type="time" name="buka" value="<%= String(usaha.buka).slice(0,5) %>" required>
+</label>
+<label>Jam tutup WIB<input type="time" name="tutup" value="<%= String(usaha.tutup).slice(0,5) %>" required>
+</label>
+<label>Durasi slot dalam menit<input type="number" min="15" max="240" name="durasi" value="<%= usaha.durasi %>" required>
+</label>
+<fieldset>
+<legend>Hari buka</legend>
+<% ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'].forEach((day,index) => { %>
+<label class="day">
+<input type="checkbox" name="hari" value="<%= index %>" <%= usaha.hari.split(',').includes(String(index)) ? 'checked' : '' %>>
+<%= day %>
+</label>
+<% }) %>
+</fieldset>
+<label>FAQ usaha<textarea name="faq" maxlength="10000" rows="5" placeholder="Pertanyaan dan jawaban, misalnya fasilitas parkir atau cara reservasi">
+<%= usaha.faq %>
+</textarea>
+</label>
+<button>Simpan jadwal dan FAQ</button>
+</form>
+</section>
+<section class="settings-card">
+<h2>Buat konten promosi</h2>
+<form id="konten">
+<label>Produk<select name="produk_id" required>
+<% produk.forEach(item => { %>
+<option value="<%= item.id %>">
+<%= item.nama %>
+</option>
+<% }) %>
+</select>
+</label>
+<label>Jenis konten<select name="jenis">
+<option value="deskripsi">Deskripsi produk 50–100 kata</option>
+<option value="ide">Minimal 3 ide dan caption</option>
+</select>
+</label>
+<label>Platform<select name="platform">
+<option>Instagram</option>
+<option>TikTok</option>
+<option>Facebook</option>
+</select>
+</label>
+<label>2–3 kata kunci, pisahkan dengan koma<input name="kata_kunci" required maxlength="200" placeholder="segar, praktis, rumahan">
+</label>
+<button>Buat konten</button>
+</form>
+<label>Hasil dapat diedit<textarea id="hasil" rows="12">
+</textarea>
+</label>
+<button id="copy">Salin hasil</button>
+</section>
+<p id="feedback" role="status" aria-live="polite">
+</p>
+</main>
+<script src="/js/common.js">
+</script>
+<script src="/js/alat.js">
+</script>
+</body>
+</html>
