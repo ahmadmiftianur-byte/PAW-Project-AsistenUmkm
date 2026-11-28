@@ -1,36 +1,23 @@
 # SahabatUMKM pengembangan PRD dan pengujian Week 11
 
-Aplikasi web untuk informasi usaha, chat pelanggan, reservasi slot, dan alat promosi pemilik UMKM. Bagian di bawah mencatat cara menjalankan versi terbaru. Catatan Week 7–9 tetap tersedia setelah panduan ini sebagai riwayat pengerjaan.
 
-## Menyiapkan versi terbaru
 
-1. Jalankan `npm install` menggunakan Node.js yang memenuhi persyaratan dependency pada lockfile. Lingkungan pengembangan saat ini memakai Node.js 26.
-2. Siapkan database PostgreSQL `sahabatumkm`. Salin `.env.example` menjadi `.env` jika konfigurasi belum tersedia, lalu isi koneksi database dan API Gemini. Model utama `gemini-3.8-flash` berpindah ke cadangan `gemini-3.6-flash` apabila mendapat jawaban sementara HTTP 503 atau 429.
-3. Jalankan `npm run db:migrate`. Perintah menjalankan skema awal dan migrasi tambahan. Untuk database berisi data penting, simpan backup sebelum menerapkan perubahan skema.
-4. Jalankan `npm run owner:create`. Akun awal bernama `pemilik`. Password acak ditampilkan satu kali pada terminal. Simpan password tersebut dan ubah setelah login.
-5. Jalankan `npm start`, lalu buka `    `.
-6. Isi profil usaha di `/pengaturan`, atur hari dan slot WIB serta FAQ di `/alat`, lalu kelola katalog melalui `/produk`.
-7. Pelanggan membuka `/chat`, memilih Reservasi, memeriksa ringkasan, lalu menekan Konfirmasi dan simpan. Informasi keberhasilan tampil sesudah server berhasil menyimpan reservasi.
-
-## Fitur versi terbaru:
+pass:
     pemilik pass ahmy1234567890
 
-- Login satu pemilik menggunakan password scrypt dan cookie HttpOnly. Perubahan data pemilik memakai request JSON.
-- Chat memperoleh profil usaha, FAQ, menu, harga, gaya bahasa dan enam pasang percakapan terakhir sebagai konteks. Bila AI gagal, backend mengirim informasi dasar usaha sebagai jawaban cadangan.
-- Pilihan slot memakai WIB, hari buka, jam buka/tutup, dan durasi 15–240 menit. Reservasi berlaku untuk satu kapasitas per usaha dan durasi seragam seluruh layanan. Alternatif pada tanggal berikutnya dicari sampai tujuh hari.
-- Unique index berlaku untuk reservasi aktif. Pembatalan membebaskan slot. Benturan penyimpanan menghasilkan HTTP 409. Aktivasi kembali reservasi yang bentrok juga ditolak.
-- Pelanggan meneruskan pertanyaan melalui formulir Hubungi Pemilik. Kotak masuk di `/pemilik` menampilkan kontak dan pesan. Notifikasi diperiksa setiap 30 detik ketika halaman pemilik terbuka.
-- Generator deskripsi memerlukan produk dan 2–3 kata kunci, memeriksa hasil 50–100 kata, serta menyediakan hasil yang dapat diedit dan disalin. Generator ide memeriksa minimal tiga ide beserta caption.
-- Panduan pengaturan berada pada `/alat`. Fitur stok dari praktikum sebelumnya tetap tersedia pada katalog.
 
-Session login dan riwayat chat disimpan di memori proses selama dua jam. Restart server mengakhiri session. Model ini digunakan untuk satu proses aplikasi. Pemesanan dan pesan eskalasi tersimpan di PostgreSQL. Saat mengubah jadwal, periksa reservasi mendatang yang sudah ada. Notifikasi menggunakan halaman web yang terbuka. Pengiriman WhatsApp, email, dan pembayaran berada di luar implementasi ini.
 
-## Pengujian otomatis
+## Pengujian:
 
-```powershell
-npm run test:unit
-npm run test:integration
-npm run test:coverage
+npm run test:unit:
+<img width="1123" height="506" alt="image" src="https://github.com/user-attachments/assets/eb111fe8-4802-469a-961b-ff0d182b54bd" />
+
+npm run test:integration:
+<img width="1193" height="880" alt="image" src="https://github.com/user-attachments/assets/dff22a33-5fe8-42ca-bd20-df4d5979e1dc" />
+
+npm run test:coverage:
+<img width="1278" height="915" alt="image" src="https://github.com/user-attachments/assets/7a107c99-51a0-4bf6-a7e4-acd8ee477800" />
+
 ```
 
 Vitest menjalankan unit test dan Supertest menjalankan request API. Pada pengujian default, koneksi PostgreSQL dan Gemini diganti dengan mock. Fixtures tersedia di `tests/fixtures/data.js`. Setup menolak pemanggilan koneksi eksternal yang belum diberi mock. File backend yang belum tercakup tetap dihitung oleh konfigurasi coverage. Laporan HTML berada pada `coverage/index.html` setelah perintah coverage berhasil.
