@@ -1,26 +1,42 @@
-# SahabatUMKM pengembangan PRD dan pengujian Week 11
+#  pengujian Week 11
 
-Aplikasi web untuk informasi usaha, chat pelanggan, reservasi slot, dan alat promosi pemilik UMKM. Bagian di bawah mencatat cara menjalankan versi terbaru. Catatan Week 7–9 tetap tersedia setelah panduan ini sebagai riwayat pengerjaan.
 
 
 pass:
     pemilik pass ahmy1234567890
 
 
+<<<<<<< HEAD
 ## Pengujian :
 
 
 npm run test:unit
 npm run test:integration
 npm run test:coverage
+=======
+
+## Pengujian:
+
+npm run test:unit:
+<img width="1123" height="506" alt="image" src="https://github.com/user-attachments/assets/eb111fe8-4802-469a-961b-ff0d182b54bd" />
+
+npm run test:integration:
+<img width="1193" height="880" alt="image" src="https://github.com/user-attachments/assets/dff22a33-5fe8-42ca-bd20-df4d5979e1dc" />
+
+npm run test:coverage:
+<img width="1278" height="915" alt="image" src="https://github.com/user-attachments/assets/7a107c99-51a0-4bf6-a7e4-acd8ee477800" />
+
+>>>>>>> 0eb6c1a84a84461cd16492f78e130de998c63bc1
 ```
 
 
-Pengujian PostgreSQL terpisah memerlukan database khusus.
 
 
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> 0eb6c1a84a84461cd16492f78e130de998c63bc1
 
 ---
 
