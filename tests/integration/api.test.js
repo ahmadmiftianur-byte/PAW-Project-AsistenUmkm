@@ -90,8 +90,8 @@ describe('chat AI', () => {
     await request(app).post('/api/chat').send({ message: 'Jelaskan pilihan yang cocok untuk rapat' }).expect(503);
     query.mockImplementation(async sql => ({ rows: sql.includes('FROM usaha') ? [usaha] : [produk] }));
     vi.spyOn(ai, 'getModelForName').mockImplementation(() => { throw new Error('quota'); });
-    const result = await request(app).post('/api/chat').send({ message: 'Jelaskan pilihan yang cocok untuk rapat' }).expect(200);
-    expect(result.body.data.source).toBe('fallback');
+    const result = await request(app).post('/api/chat').send({ message: 'Jelaskan pilihan yang cocok untuk rapat' }).expect(429);
+    expect(result.body).toMatchObject({ success:false, code:'QUOTA', source:'provider-error' });
   });
 });
 

@@ -1,29 +1,32 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Login Pemilik | SahabatUMKM</title>
-<link rel="stylesheet" href="/css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Masuk pemilik | SahabatUMKM</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-<%- include('partials/navbar') %>
-<main class="container workspace">
-<h1>Login Pemilik</h1>
-<form id="login">
-<label>Username<input name="username" autocomplete="username" required maxlength="80">
-</label>
-<label>Password<input type="password" name="password" autocomplete="current-password" required maxlength="200">
-</label>
-<button>Masuk</button>
-</form>
-<p>Untuk pemasangan pertama, jalankan perintah pembuatan akun yang tercantum pada README.</p>
-<p id="feedback" role="status" aria-live="polite">
-</p>
-</main>
-<script src="/js/common.js">
-</script>
-<script src="/js/login.js">
-</script>
+  <%- include('partials/navbar') %>
+  <main class="login-page">
+    <section class="workspace login-card">
+      <div class="section-eyebrow">Ruang pemilik</div>
+      <h1>Masuk ke akun usaha</h1>
+      <p>Kelola produk, reservasi, pesan pelanggan, dan asisten AI.</p>
+      <form id="login" method="post" action="/api/login">
+        <label>Username<input name="username" autocomplete="username" required maxlength="80" autofocus></label>
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input id="password" type="password" name="password" autocomplete="current-password" required maxlength="200">
+          <button type="button" id="reveal" aria-controls="password" aria-pressed="false">Lihat</button>
+        </div>
+        <p id="feedback" role="alert"></p>
+        <button type="submit">Masuk</button>
+      </form>
+      <p class="guest-link">Ingin memesan? <a href="/chat#bookingPanel">Reservasi tanpa login</a></p>
+    </section>
+  </main>
+  <script src="/js/common.js"></script>
+  <script src="/js/login.js"></script>
 </body>
 </html>

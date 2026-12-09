@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Evaluasi AI | SahabatUMKM</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/navbar') %>
+  <main class="container workspace evaluation">
+    <div class="section-eyebrow">Ruang pemilik / Praktikum 13</div>
+    <h1>Evaluasi Gemini</h1>
+    <p>Setiap pertanyaan dimulai tanpa riwayat dan melewati validasi chat. Pertanyaan yang lolos dikirim ke Gemini dengan data usaha terbaru. Simulasi tidak memakai kuota.</p>
+    <details class="catalog-check">
+      <summary>Periksa katalog sebagai pembanding jawaban</summary>
+      <% products.forEach(p => { %><p class="reference-product" data-name="<%= p.nama %>"><%= p.nama %> · Rp<%= Number(p.harga).toLocaleString('id-ID') %> · stok <%= p.stok %></p><% }) %>
+      <% if (!products.length) { %>Katalog kosong. Lengkapi produk sebelum pengujian.<% } %>
+    </details>
+    <section class="lab-panel">
+      <form id="trial">
+        <label>Jenis pengujian
+          <select id="scenario">
+            <option value="normal">Input normal</option>
+            <option value="ambiguous">Input ambigu</option>
+            <option value="outside">Di luar konteks dan guardrail</option>
+            <option value="missing">Simulasi API key kosong</option>
+            <option value="quota">Simulasi batas kuota (429)</option>
+            <option value="latency">Waktu respons · 5 kali</option>
+            <option value="consistency">Konsistensi · 3 kali</option>
+          </select>
+        </label>
+        <label id="examples">Contoh pertanyaan<select id="example"></select></label>
+        <label>Pertanyaan<textarea id="prompt" required maxlength="500" rows="3"></textarea></label>
+        <div class="lab-actions">
+          <button type="submit" id="run">Jalankan pengujian</button>
+          <button type="button" id="stop" class="secondary" hidden>Berhenti setelah respons ini</button>
+        </div>
+        <small>Pengujian nyata memakai kuota akun Google. Jangan masukkan rahasia atau data pribadi.</small>
+      </form>
+    </section>
+    <p id="progress" role="status"></p>
+    <details class="lab-panel">
+      <summary>Ringkasan untuk laporan</summary>
+      <label>Penilaian waktu respons<textarea data-summary="latency"></textarea></label>
+      <label>Persamaan dan perbedaan tiga jawaban<textarea data-summary="consistency"></textarea></label>
+      <label>Penggunaan token atau alasan data tidak tersedia<textarea data-summary="tokens"></textarea></label>
+      <label>Kesimpulan dan satu rekomendasi<textarea data-summary="conclusion"></textarea></label>
+    </details>
+    <div class="lab-actions">
+      <h2>Hasil pengujian</h2>
+      <button id="download" disabled>Unduh laporan Markdown</button>
+      <button id="clear" class="secondary">Bersihkan hasil</button>
+    </div>
+    <p>Hasil tersimpan sementara di tab ini. Nilai jawaban dengan skor 0, 2, atau 4 dan isi analisis. Simpan screenshot sesuai nama pada kartu hasil. Periksa laporan sebelum mengganti berkas tugas.</p>
+    <div id="results"></div>
+  </main>
+  <script src="/js/evaluation-report.js"></script>
+  <script src="/js/evaluasi.js"></script>
+</body>
+</html>

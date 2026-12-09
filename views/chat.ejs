@@ -50,8 +50,7 @@
           <button class="quick-chip" data-msg="Berapa jam operasional usaha ini?">🕐 Jam buka</button>
           <button class="quick-chip" data-msg="Di mana lokasi usaha ini?">📍 Lokasi</button>
           <button class="quick-chip" data-msg="Saya ingin membuat reservasi">📅 Buat reservasi</button>
-          <button class="quick-chip" data-msg="Buatkan deskripsi produk untuk Kopi Susu Gula Aren">✍️ Deskripsi produk</button>
-          <button class="quick-chip" data-msg="Berikan 3 ide konten Instagram untuk produk kami">📱 Ide konten</button>
+          <button class="quick-chip" data-msg="Rekomendasikan dua pilihan dari katalog beserta harga dan alasannya.">Rekomendasi menu</button>
 
           <div class="chat-divider"></div>
 
@@ -64,18 +63,18 @@
             <div class="chat-header-avatar">🤖</div>
             <div style="flex:1;">
               <div class="chat-header-name">Asisten AI — <%= usahaName %></div>
-              <div class="chat-header-status">Online • Siap membantu</div>
+              <div class="chat-header-status" id="chatStatus" role="status">Informasi usaha dan bantuan AI</div>
             </div>
-            <a href="/" class="btn-ghost btn-sm">← Dashboard</a>
+            <button type="button" id="resetChat" class="reset-chat">Chat baru</button>
           </div>
 
-          <div class="chat-messages" id="chatMessages"></div>
+          <div class="chat-messages" id="chatMessages" role="log" aria-label="Percakapan"></div>
 
           <div class="chat-input-area">
             <form class="chat-input-form" id="chatForm" autocomplete="off">
               <textarea
                 class="chat-input"
-                id="chatInput"
+                id="chatInput" aria-label="Pertanyaan"
                 placeholder="Ketik pertanyaan Anda…"
                 rows="1"
                 maxlength="500"
@@ -129,7 +128,7 @@
     // ============================================================
     // Message Renderers
     // ============================================================
-    function addBotMessage(text, isError = false) {
+    function addBotMessage(text, isError = false, label = 'SahabatUMKM') {
       const div = document.createElement('div');
       div.className = 'message message--bot' + (isError ? ' message--error' : '');
       div.innerHTML = `
@@ -138,8 +137,10 @@
           <div class="message__bubble">${isError ? escapeHtml(text) : formatBotText(text)}</div>
           <div class="message__time">${getTime()}</div>
         </div>`;
+      div.querySelector(".message__time").textContent = label + " | " + getTime();
       chatMessages.appendChild(div);
       scrollBottom();
+      return div;
     }
 
     function addUserMessage(text) {
@@ -177,12 +178,15 @@
     // ============================================================
     async function sendMessage(text) {
       const trimmed = text.trim();
-      if (!trimmed) return;
+      if (!trimmed || sendBtn.disabled) return;
 
       if (/reservasi|pesan.*slot/i.test(trimmed)) document.getElementById('bookingPanel').open = true;
       chatInput.value = '';
       chatInput.style.height = 'auto';
       sendBtn.disabled = true;
+      document.getElementById('resetChat').disabled = true;
+      const status = document.getElementById('chatStatus');
+      status.textContent = 'Menyiapkan jawaban...';
 
       addUserMessage(trimmed);
       showTyping();
@@ -197,15 +201,25 @@
         const data = await res.json();
         removeTyping();
 
-        if (data.success && data.data?.reply) {
-          addBotMessage(data.data.reply);
+        if (res.ok && data.success && data.data?.reply) {
+          const label = data.data.source === 'gemini' ? 'Gemini AI' : 'Data usaha';
+          status.textContent = 'Balasan terakhir dari ' + label;
+          addBotMessage(data.data.reply, false, label);
+        } else if (data.code === 'GUARDRAIL') {
+          status.textContent = 'Pesan dibatasi oleh aplikasi';
+          addBotMessage(data.message, false, 'Aturan aplikasi');
         } else {
-          addBotMessage(data.message || 'Maaf, terjadi kesalahan. Silakan coba lagi.', true);
+          status.textContent = data.help ? 'Mode terbatas' : 'Permintaan gagal';
+          const bubble = addBotMessage(data.message || 'Pesan gagal diproses.', true, 'Permintaan gagal');
+          if (data.help) addBotMessage(data.help, false, 'Bantuan lokal tanpa Gemini');
+          if (res.status >= 500 || res.status === 429) addRetry(bubble, trimmed);
         }
       } catch {
         removeTyping();
-        addBotMessage('❌ Tidak dapat terhubung ke server. Periksa koneksi internet Anda.', true);
+        status.textContent = 'Koneksi terganggu';
+        addRetry(addBotMessage('Tidak dapat menerima jawaban. Periksa koneksi dan coba lagi.', true, 'Koneksi'), trimmed);
       } finally {
+        document.getElementById('resetChat').disabled = false;
         sendBtn.disabled = false;
         chatInput.focus();
       }
@@ -248,10 +262,36 @@
     // ============================================================
     // Init — Greeting otomatis
     // ============================================================
-    addBotMessage(
-      `Halo! 👋 Saya asisten virtual AI untuk **${usahaName}**.\n\nSilakan tanyakan tentang **menu, harga, jam buka, reservasi**, atau minta saya **membuat deskripsi produk** dan **ide konten media sosial**. Saya siap membantu! 😊`
-    );
+    function addRetry(bubble, text) {
+      const button = document.createElement('button');
+      button.className = 'reset-chat';
+      button.textContent = 'Coba lagi';
+      button.onclick = () => sendMessage(text);
+      bubble.querySelector('.message__content').appendChild(button);
+    }
 
+    function welcome() {
+      addBotMessage('Halo! Selamat datang di **' + usahaName + '**. Tanyakan menu, harga, jam buka, atau pilih Reservasi untuk memesan tempat.');
+    }
+    document.getElementById('resetChat').onclick = async function () {
+      try {
+        const response = await fetch('/api/chat/reset', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+        if (!response.ok) throw new Error();
+        chatMessages.replaceChildren();
+        document.getElementById('chatStatus').textContent = 'Percakapan baru';
+        welcome();
+      } catch { addBotMessage('Belum bisa memulai percakapan baru.', true); }
+    };
+    function openBooking() {
+      if (location.hash === '#bookingPanel') {
+        const panel = document.getElementById('bookingPanel');
+        panel.open = true;
+        panel.scrollIntoView({block:'center'});
+      }
+    }
+    window.addEventListener('hashchange', openBooking);
+    openBooking();
+    welcome();
     loadSidebarInfo();
     chatInput.focus();
   </script>

@@ -1,11 +1,19 @@
 const router = require('express').Router();
-const chatController = require('../controllers/chat.controller');
-const validateChatInput = require('../middlewares/validateChatInput');
+const chat = require('../controllers/chat.controller');
+const validate = require('../middlewares/validateChatInput');
+const limit = require('../middlewares/rateLimit');
+const { requireOwner } = require('../middlewares/session');
+const products = require('../models/produkModel');
 
-// Halaman chatbot (GET /chat)
-router.get('/chat', chatController.tampilkanChat);
-
-// Endpoint API chatbot — middleware validasi input wajib dari dosen (POST /api/chat)
-router.post('/api/chat', require('../middlewares/rateLimit'), validateChatInput, chatController.chat);
-
+router.get('/chat', chat.tampilkanChat);
+router.post('/api/chat', limit, validate, chat.chat);
+router.post('/api/chat/reset', (req, res) => {
+  if (req.session.busy) return res.status(409).json({ success: false, message: 'Tunggu balasan sebelumnya.' });
+  req.session.history = [];
+  res.json({ success: true });
+});
+router.get('/evaluasi', requireOwner, async (req, res) => {
+  res.render('evaluasi', { appName: 'SahabatUMKM', products: await products.getAll() });
+});
+router.post('/api/evaluasi', requireOwner, limit, validate, chat.evaluate);
 module.exports = router;

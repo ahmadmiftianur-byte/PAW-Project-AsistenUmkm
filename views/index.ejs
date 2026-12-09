@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= appName %> | Dashboard</title>
+  <title><%= appName %> | Beranda</title>
   <meta name="description" content="SahabatUMKM — Platform AI Assistant untuk pelaku UMKM Indonesia">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -24,82 +24,31 @@
       <% } %>
 
       <section class="hero-section">
-        <div style="display:grid; grid-template-columns:1fr 260px; gap:2rem; align-items:center;">
-          <div>
-            <div class="hero-eyebrow">Dashboard Usaha</div>
-            <h1 class="hero-title"><%= safeUsaha ? safeUsaha.nama : 'SahabatUMKM' %></h1>
-            <p class="hero-desc">
-              <% if (safeUsaha && safeUsaha.deskripsi) { %>
-                <%= safeUsaha.deskripsi %>
-              <% } else if (safeUsaha) { %>
-                Selamat datang di dashboard <strong><%= safeUsaha.nama %></strong>. Kelola usaha dan AI Assistant Anda dari sini.
-              <% } else { %>
-                Selamat datang! Lengkapi data usaha di <a href="/pengaturan" style="color:var(--clr-primary-mid); font-weight:600;">Pengaturan</a> untuk mengaktifkan AI Assistant.
-              <% } %>
-            </p>
-            <div class="hero-actions">
-              <a href="/chat" class="hero-btn">💬 Buka AI Assistant</a>
-              <a href="/pengaturan" class="hero-btn-ghost">⚙️ Pengaturan</a>
-            </div>
-          </div>
-          <div class="hero-status-card">
-            <div style="font-size:.68rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:rgba(255,255,255,.35); margin-bottom:1rem;">STATUS SISTEM</div>
-            <div class="status-row"><span class="status-dot" style="background:var(--clr-success);"></span> Server aktif</div>
-            <div class="status-row"><span class="status-dot" style="background:var(--clr-success);"></span> Database terhubung</div>
-            <div class="status-row">
-              <% if (safeUsaha) { %>
-              <span class="status-dot" style="background:var(--clr-success);"></span>
-              AI Assistant terkonfigurasi
-              <% } else { %>
-              <span class="status-dot" style="background:var(--clr-warning);"></span>
-              AI Assistant perlu dikonfigurasi
-              <% } %>
-            </div>
-            <a href="/api/status" class="btn-ghost btn-sm" style="margin-top:1rem; color:rgba(255,255,255,.35); font-size:.72rem; padding:.3rem .6rem;">
-              Lihat API Status →
-            </a>
-          </div>
+        <div class="hero-eyebrow"><%= isOwner ? 'Pratinjau katalog' : 'Selamat datang' %></div>
+        <h1 class="hero-title"><%= safeUsaha?.nama || 'SahabatUMKM' %></h1>
+        <p class="hero-desc"><%= safeUsaha?.deskripsi || 'Temukan produk, tanyakan ketersediaan, dan pilih jadwal reservasi.' %></p>
+        <% if (safeUsaha?.jam_buka) { %><p class="shop-detail"><strong>Jam buka</strong> &nbsp; <%= safeUsaha.jam_buka %></p><% } %>
+        <% if (safeUsaha?.lokasi) { %><p class="shop-detail"><strong>Alamat</strong> &nbsp; <%= safeUsaha.lokasi %></p><% } %>
+        <div class="hero-actions">
+          <a href="/chat" class="hero-btn">Tanya asisten</a>
+          <a href="/chat#bookingPanel" class="hero-btn-ghost">Buat reservasi</a>
         </div>
       </section>
-
       <% const safeProduk = Array.isArray(produk) ? produk : []; %>
-      <div class="stat-grid">
-        <div class="stat-card">
-          <div class="stat-icon">🛍️</div>
-          <div class="stat-label">Total Produk</div>
-          <div class="stat-value"><%= safeProduk.length %></div>
-          <div class="stat-subtext">Produk terdaftar di katalog</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">🤖</div>
-          <div class="stat-label">Model AI</div>
-          <div class="stat-value" style="font-size:1rem; color:var(--clr-primary);">Gemini AI</div>
-          <div class="stat-subtext">Powered by Google</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">📅</div>
-          <div class="stat-label">Reservasi</div>
-          <div class="stat-value" style="font-size:1rem;">
-            <a href="/reservasi" style="color:var(--clr-primary); text-decoration:none; font-weight:800;">Kelola →</a>
-          </div>
-          <div class="stat-subtext">Lihat semua pemesanan</div>
-        </div>
-      </div>
-
-      <section>
+      <section id="katalog">
         <div class="section-header">
           <div>
             <div class="section-eyebrow">Katalog Produk</div>
             <h2 class="section-title">Menu & Produk UMKM</h2>
           </div>
-          <a href="/api/produk" class="btn-outline btn-sm" target="_blank">Lihat API →</a>
+          <% if (isOwner) { %><a href="/produk" class="btn-outline btn-sm">Kelola produk</a><% } %>
         </div>
 
         <% if (safeProduk.length === 0) { %>
         <div class="empty-state" style="background:var(--clr-surface); border:1px solid var(--clr-border); border-radius:var(--radius-2xl);">
           <div class="empty-state-icon">🛍️</div>
           <div class="empty-state-title">Belum ada produk</div>
-          <p style="font-size:.85rem;">Tambahkan produk via <code>POST /api/produk</code> untuk mengisi katalog.</p>
+          <p style="font-size:.85rem;">Katalog akan tampil setelah pemilik menambahkan produk.</p>
         </div>
         <% } else { %>
         <div class="product-grid">
@@ -115,7 +64,7 @@
               <span class="product-price">
                 <%= typeof formatRupiah === 'function' ? formatRupiah(item.harga) : ('Rp ' + Number(item.harga || 0).toLocaleString('id-ID')) %>
               </span>
-              <span class="stok-badge">📦 <%= item.stok || 0 %></span>
+              <span class="stok-badge"><%= Number(item.stok) > 0 ? "Stok " + item.stok : "Habis" %></span>
             </div>
           </article>
           <% }) %>
@@ -123,14 +72,7 @@
         <% } %>
       </section>
 
-      <section style="margin-top:2rem; background:linear-gradient(135deg,var(--clr-primary),#34d399); border-radius:var(--radius-2xl); padding:2.5rem 3rem; text-align:center; color:white;">
-        <div style="font-size:2.5rem; margin-bottom:.75rem;">💬</div>
-        <h2 style="font-size:1.5rem; font-weight:800; letter-spacing:-.02em; margin-bottom:.5rem;">Coba AI Assistant Sekarang</h2>
-        <p style="color:rgba(255,255,255,.8); margin-bottom:1.5rem; font-size:.95rem;">Tanya menu, harga, reservasi — bot siap membantu pelanggan Anda 24/7.</p>
-        <a href="/chat" class="hero-btn" style="background:white; color:var(--clr-primary); display:inline-flex;">
-          Mulai Percakapan →
-        </a>
-      </section>
+      
 
     </div>
   </main>

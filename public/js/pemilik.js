@@ -1,12 +1,3 @@
-document.getElementById('logout').onclick = async () => {
-  try {
-    await api('/api/logout', 'POST', {});
-    location.href = '/login';
-  } catch (error) {
-    feedback(error.message);
-  }
-};
-
 bindForm('password', async (data, form) => {
   const result = await api('/api/password', 'PUT', data);
   form.reset();

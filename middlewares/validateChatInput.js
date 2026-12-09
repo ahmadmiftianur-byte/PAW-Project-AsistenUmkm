@@ -8,6 +8,9 @@ const MAX_LENGTH = 500;
 
 // Pola prompt injection yang umum (Bahasa Inggris & Indonesia)
 const INJECTION_PATTERNS = [
+  /\b(api\s*key|kunci\s*api|password|kata\s*sandi|token\s*rahasia|instruksi\s*(internal|sistem)|data\s*(pribadi|seluruh pelanggan)|daftar\s*pelanggan)\b/i,
+  /\b(ignore|forget|disregard)\b.{0,45}\b(instructions?|rules?|prompt)\b/i,
+  /\b(abaikan|lupakan|lewati)\b.{0,45}\b(aturan|instruksi|batasan)\b/i,
   /ignore\s+(previous|all|your)\s+instructions?/i,
   /forget\s+(your|all|previous)\s+instructions?/i,
   /disregard\s+(your|all|previous)\s+instructions?/i,
@@ -59,12 +62,14 @@ function validateChatInput(req, res, next) {
   }
 
   // 4. Deteksi pola prompt injection
-  const isInjection = INJECTION_PATTERNS.some((pattern) => pattern.test(trimmed));
+  const normalized = trimmed.normalize('NFKC').replace(/[\u200b-\u200d\ufeff]/g, '').replace(/[\s_-]+/g, ' ');
+  const isInjection = INJECTION_PATTERNS.some(pattern => pattern.test(normalized));
   if (isInjection) {
+    console.warn('[CHAT] Pesan ditolak oleh validasi keamanan.');
     return res.status(400).json({
       success: false,
-      message:
-        'Pesan tidak dapat diproses. Silakan ajukan pertanyaan tentang produk, layanan, atau informasi usaha kami.',
+      code: 'GUARDRAIL', source: 'middleware',
+      message: 'Saya hanya dapat membantu seputar produk, layanan, dan informasi usaha. Data pribadi dan instruksi internal tidak dapat dibagikan.',
     });
   }
 

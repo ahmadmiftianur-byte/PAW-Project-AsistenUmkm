@@ -6,14 +6,14 @@ function normalize(text) {
 
 function findProduct(message, products, history = []) {
   const text = normalize(message);
-  const current = products.find(product => text.includes(normalize(product.nama)));
-  if (current) return current;
-  const matches = products.filter(product => normalize(product.nama).split(' ').filter(word => word.length > 3).some(word => text.includes(word)));
-  if (matches.length === 1) return matches[0];
-  if (/\b(itu|tadi|nya|tersebut)\b/.test(text) || /harganya|stoknya/.test(text)) {
-    for (const item of [...history].reverse().filter(item => item.role === 'user')) {
-      const previous = products.find(product => normalize(item.text).includes(normalize(product.nama)));
-      if (previous) return previous;
+  const mentioned = value => products.filter(p => (' ' + value + ' ').includes(' ' + normalize(p.nama) + ' '));
+  const exact = mentioned(text);
+  if (exact.length) return exact.length === 1 ? exact[0] : null;
+
+  if (/\b(itu|tadi|nya|tersebut|harganya|stoknya|beli|totalnya)\b/.test(text)) {
+    for (const item of [...history].reverse()) {
+      const found = mentioned(normalize(item.text));
+      if (found.length) return found.length === 1 ? found[0] : null;
     }
   }
   return null;
@@ -40,11 +40,23 @@ function answer(message, usaha, products, history = []) {
   if (/^(terima kasih|makasih|thanks|oke|ok|baik|sip)$/.test(text)) return `Sama-sama! Silakan tanyakan informasi lain tentang ${usaha.nama}.`;
   // Requests involving interpretation or promotion continue to Gemini.
   if (/\b(ide|konten|caption|buatkan|bandingkan|rekomendasi|rekomendasikan|deskripsi|mengapa|kenapa)\b/.test(text)) return null;
+  if (/\b(termurah|termahal|paling|diskon|promo|anggaran|budget|bawah|atas|banding|cocok|pilihan|selisih|jelaskan|jumlahkan)\b/.test(text)) return null;
   const parts = [];
   if (/\b(lokasi|alamat|dimana|di mana|letak)\b/.test(text)) parts.push(`Lokasi ${usaha.nama}: ${usaha.lokasi || 'belum diisi. Silakan hubungi pemilik.'}`);
   if (/\b(jam|buka|tutup|operasional)\b/.test(text)) parts.push(`Jam operasional: ${usaha.jam_buka || 'belum diisi. Silakan hubungi pemilik.'}`);
   const product = findProduct(message, products, history);
-  if (/\b(menu|produk|harga|stok|tersedia|jual|harganya|stoknya)\b/.test(text)) {
+  const qty = text.match(/^(?:kalau |jika )?beli (\d+|satu|dua|tiga|empat|lima)(?: (?:totalnya|jadi|harganya|berapa|pcs|porsi|ya))*$/);
+  if (qty) {
+    if (!product) return 'Produk mana yang ingin Anda hitung? Sebutkan nama produknya.';
+    const n = Number(qty[1]) || ['','satu','dua','tiga','empat','lima'].indexOf(qty[1]);
+    if (!Number.isSafeInteger(n) || n < 1 || n > 10000) return 'Masukkan jumlah pembelian yang valid.';
+    return n + ' x ' + product.nama + ' = ' + formatRupiah(n * Number(product.harga)) +
+      (n > Number(product.stok) ? '. Stok hanya ' + product.stok + '.' : '. Belum ada pesanan yang dibuat.');
+  }
+  if (!product && /^(berapa harga|harga berapa|harga|stok|masih ada|stok berapa)( ya)?$/.test(text)) {
+    return 'Produk mana yang Anda maksud? Sebutkan nama produknya agar saya bisa memeriksa harga dan stok.';
+  }
+  if (/\b(menu|produk|harga|stok|tersedia|jual|harganya|stoknya|ada)\b/.test(text)) {
     if (product) {
       parts.push(`${product.nama}\nHarga: ${formatRupiah(product.harga)}\nStok tercatat: ${product.stok}\n${product.deskripsi || ''}`.trim());
     } else if (/\b(menu|daftar|semua|saja|produk)\b/.test(text) && !/\b(harga|stok)\b/.test(text)) {
@@ -57,9 +69,10 @@ function answer(message, usaha, products, history = []) {
 
 function fallback(message, usaha, products, history = []) {
   if (/deskripsi|ide.*konten|caption|promosi/i.test(message)) {
-    let prompt = message;
-    if (!findProduct(message, products, history) && products.length && /produk kami|produk kita|usaha ini/i.test(message)) prompt += ' ' + products[0].nama;
-    return contentDraft(prompt, usaha, products, history);
+    if (!findProduct(message, products, history) && products.length && /produk kami|produk kita|usaha ini/i.test(message)) {
+      return 'Contoh untuk produk pertama di katalog. ' + contentDraft(products[0].nama + ' ' + message, usaha, products, history);
+    }
+    return contentDraft(message, usaha, products, history);
   }
   return `Layanan AI sedang terganggu. Saya tetap bisa menjawab menu, harga produk, lokasi, jam buka, dan membantu membuka reservasi dari data ${usaha.nama}. Untuk pertanyaan Anda, silakan sebutkan produk atau detail yang ingin diketahui. Gunakan Hubungi Pemilik jika membutuhkan bantuan langsung.`;
 }

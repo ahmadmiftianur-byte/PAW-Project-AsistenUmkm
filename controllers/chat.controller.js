@@ -1,71 +1,54 @@
-const geminiService = require('../service/gemini.service');
-const UsahaModel = require('../models/usaha.model');
-const ProdukModel = require('../models/produkModel');
-const localReply = require('../service/localReply.service');
+const ai = require('../service/gemini.service');
+const Usaha = require('../models/usaha.model');
+const Produk = require('../models/produkModel');
+const local = require('../service/localReply.service');
+const { classify } = require('../service/aiError');
 
-/**
- * Render halaman chat (GET /chat)
- * Data usaha dimuat server-side untuk greeting awal.
- */
 async function tampilkanChat(req, res) {
   if (!req.session.history) req.renewSession();
-  const usaha = await UsahaModel.getUsaha();
-  res.render('chat', {
-    appName: 'SahabatUMKM',
-    activePage: 'chat',
-    usahaName: usaha ? usaha.nama : 'SahabatUMKM',
-  });
+  const usaha = await Usaha.getUsaha();
+  res.render('chat', { appName: 'SahabatUMKM', activePage: 'chat', usahaName: usaha?.nama || 'SahabatUMKM' });
 }
 
-/**
- * Handler utama chatbot (POST /api/chat)
- * Alur: validasi (middleware) → ambil konteks DB → kirim ke Gemini → kembalikan respons.
- * Input  : { message: string }
- * Output : { success: true, data: { reply: string } }
- */
-async function chat(req, res) {
-  const { message } = req.body;
-
-  // Ambil data usaha sebagai konteks AI
-  const usaha = await UsahaModel.getUsaha();
-  if (!usaha) {
-    return res.status(503).json({
-      success: false,
-      message:
-        'Data usaha belum dikonfigurasi. Silakan lengkapi informasi usaha di halaman Pengaturan terlebih dahulu.',
-    });
+// Evaluation uses the same validation, context and provider, with a fresh conversation
+// and no local shortcuts. Only the protected route can select this mode.
+async function respond(req, res, evaluation) {
+  const simulation = evaluation ? (req.body.simulation ?? '') : '';
+  if (!['', 'missing', 'quota'].includes(simulation)) {
+    return res.status(400).json({ success: false, message: 'Skenario tidak dikenali.' });
   }
-
-  // Ambil daftar produk sebagai konteks tambahan
-  const produkList = await ProdukModel.getAll();
-
   if (!req.session.history) req.renewSession();
-  if (req.session.busy) return res.status(409).json({ success: false, message: 'Tunggu balasan sebelumnya selesai.' });
-
-  const directReply = localReply.answer(message, usaha, produkList, req.session.history);
-  if (directReply) {
-    req.session.history.push({ role: 'user', text: message }, { role: 'model', text: directReply });
-    req.session.history = req.session.history.slice(-12);
-    return res.json({ success: true, data: { reply: directReply, source: 'database' } });
-  }
-
-  req.session.busy = true;
-  // Kirim ke Gemini - tangani error API secara spesifik
+  const session = req.session;
+  if (session.busy) return res.status(409).json({ success: false, message: 'Tunggu balasan sebelumnya selesai.' });
+  session.busy = true;
   try {
-    const reply = await geminiService.sendMessage(message, usaha, produkList, req.session.history);
-    req.session.history.push({ role: 'user', text: message }, { role: 'model', text: reply });
-    req.session.history = req.session.history.slice(-12);
-    return res.json({ success: true, data: { reply } });
-  } catch (error) {
-    console.error('[CHAT] Error dari Gemini API:', error.message);
-
-    const reply = localReply.fallback(message, usaha, produkList, req.session.history);
-    req.session.history.push({ role: 'user', text: message }, { role: 'model', text: reply });
-    req.session.history = req.session.history.slice(-12);
-    return res.json({ success: true, data: { reply, source: 'fallback', degraded: true } });
+    const usaha = await Usaha.getUsaha();
+    if (!usaha) return res.status(503).json({ success: false, message: 'Profil usaha belum tersedia. Hubungi pemilik.' });
+    const products = await Produk.getAll();
+    const history = evaluation ? [] : session.history;
+    const { message } = req.body;
+    const direct = !evaluation && local.answer(message, usaha, products, history);
+    let data;
+    try {
+      data = direct ? { reply: direct, source: 'database' } :
+        await ai.generate(message, usaha, products, history, simulation);
+    } catch (err) {
+      const problem = classify(err);
+      console.warn('[CHAT]', simulation ? 'simulasi' : 'provider', problem.code);
+      return res.status(problem.http).json({
+        success: false, code: problem.code, message: problem.message,
+        source: simulation ? 'simulation' : 'provider-error',
+        ...(evaluation ? {} : { help: local.fallback(message, usaha, products, history) })
+      });
+    }
+    if (!evaluation) {
+      session.history = [...history, { role: 'user', text: message }, { role: 'model', text: data.reply }].slice(-12);
+    }
+    return res.json({ success: true, data });
   } finally {
-    req.session.busy = false;
+    session.busy = false;
   }
 }
-
-module.exports = { tampilkanChat, chat };
+const chat = (req, res) => respond(req, res, false);
+const evaluate = (req, res) => respond(req, res, true);
+module.exports = { tampilkanChat, chat, evaluate };

@@ -43,7 +43,9 @@ router.post('/api/konten', requireOwner, rateLimit, async (req, res) => {
       if (count < 50 || count > 100) throw new Error('Jumlah kata tidak sesuai');
     } else if (!Array.isArray(output.ide) || output.ide.length < 3 || !output.ide.every(item => typeof item.judul === 'string' && item.judul && typeof item.caption === 'string' && item.caption)) throw new Error('Ide tidak lengkap');
     res.json({ success: true, data: output });
-  } catch {
+  } catch (error) {
+    const problem = require('../service/aiError').classify(error);
+    if (problem.code !== 'PROVIDER') return res.status(problem.http).json({ success: false, message: problem.message });
     res.status(503).json({ success: false, message: 'Konten belum berhasil dibuat sesuai format. Silakan coba kembali.' });
   }
 });

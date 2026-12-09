@@ -10,10 +10,11 @@
 <%- include('partials/navbar') %>
 <main class="container workspace">
 <h1>Ruang Pemilik</h1>
-<p>
-<a href="/pengaturan">Profil usaha</a> · <a href="/alat">Panduan, jadwal, FAQ dan konten</a> · <a href="/reservasi">Reservasi</a> · <a href="/produk">Kelola produk</a>
-</p>
-<button id="logout">Keluar</button>
+<div class="owner-links">
+  <a href="/produk">Kelola produk</a><a href="/reservasi">Lihat reservasi</a>
+  <a href="/alat">Jadwal, FAQ dan konten</a><a href="/evaluasi">Evaluasi AI</a>
+  <a href="/pengaturan">Profil usaha</a><a href="#password">Ubah password</a>
+</div>
 <h2>Pesan pelanggan</h2>
 <p>Pesan baru ditandai Belum ditangani. Halaman memeriksa pesan baru setiap 30 detik.</p>
 <p id="notification" role="status">

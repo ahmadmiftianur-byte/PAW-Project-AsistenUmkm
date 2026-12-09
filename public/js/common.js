@@ -8,7 +8,7 @@ function feedback(message) { document.getElementById('feedback').textContent = m
 function bindForm(id, action) {
   document.getElementById(id).addEventListener('submit', async event => {
     event.preventDefault();
-    const button = event.target.querySelector('button');
+    const button = event.target.querySelector('button[type=submit], button:not([type])');
     button.disabled = true;
     try { await action(Object.fromEntries(new FormData(event.target)), event.target); }
     catch (error) { feedback(error.message); }

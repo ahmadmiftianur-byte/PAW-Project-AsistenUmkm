@@ -4,7 +4,7 @@ const { verifyPassword, hashPassword } = require('../service/auth.service');
 const { requireOwner } = require('../middlewares/session');
 const rateLimit = require('../middlewares/rateLimit');
 
-router.get('/login', (req, res) => res.render('login', { appName: 'SahabatUMKM' }));
+router.get('/login', (req, res) => req.session.owner ? res.redirect('/pemilik') : res.render('login', { appName: 'SahabatUMKM' }));
 router.get('/produk', requireOwner, (req, res) => res.render('produk', { appName: 'SahabatUMKM' }));
 router.post('/api/login', rateLimit, async (req, res) => {
   const { username, password } = req.body;

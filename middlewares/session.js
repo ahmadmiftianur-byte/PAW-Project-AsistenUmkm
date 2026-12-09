@@ -23,6 +23,8 @@ function sessionMiddleware(req, res, next) {
     return fresh.session;
   };
   req.destroySession = () => { sessions.delete(token); res.clearCookie('sahabat_session'); };
+  res.locals.currentPath = req.path;
+  res.set('Cache-Control', 'private, no-store');
   res.locals.isOwner = Boolean(req.session.owner);
   next();
 }

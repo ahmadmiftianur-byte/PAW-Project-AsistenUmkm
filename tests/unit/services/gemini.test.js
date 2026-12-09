@@ -17,8 +17,11 @@ it('menangani respons kosong', async () => {
   await expect(service.sendMessage('Halo', usaha, [])).rejects.toThrow('kosong');
 });
 it('meneruskan gangguan API', async () => {
+  vi.stubEnv('GEMINI_MODEL', 'quota-test');
+  vi.stubEnv('GEMINI_FALLBACK_MODEL', 'quota-test');
   vi.spyOn(config, 'getModelForName').mockReturnValue({ generateContent: async () => { throw new Error('quota'); } });
   await expect(service.sendMessage('Halo', usaha, [])).rejects.toThrow('quota');
+  vi.unstubAllEnvs();
 });
 it('berpindah ke model cadangan saat model utama membalas 503', async () => {
   const getModel = vi.spyOn(config, 'getModelForName')
