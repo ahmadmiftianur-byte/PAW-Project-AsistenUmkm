@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= appName %> | Lab Keamanan Week 12</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+  <main class="container workspace">
+    <div class="section-eyebrow">PPAW Week 12 · Keamanan Aplikasi Web</div>
+    <h1>Lab Pengujian Keamanan SahabatUMKM</h1>
+    <p>Gunakan hub ini untuk membandingkan mekanisme keamanan secara terisolasi bersama fitur nyata SahabatUMKM (<a href="/#katalog">Pencarian Katalog</a>, <a href="/produk">CRUD Produk</a>, dan <a href="/chat">Chat AI</a>).</p>
+
+    <%- include('../partials/demo-nav') %>
+
+    <div class="demo-grid">
+      <a href="/demo/validasi-server-side" class="demo-card">
+        <span class="demo-badge demo-badge--safe">Selalu Aktif · Aman</span>
+        <h3>1. Validasi Input Server-Side</h3>
+        <p>Uji angka sangat besar, field kosong, tipe data salah, dan bypass atribut HTML5 (<code>required</code> / <code>min</code> / <code>max</code>).</p>
+      </a>
+
+      <a href="/demo/sanitasi" class="demo-card">
+        <span class="demo-badge demo-badge--safe">Selalu Aktif · Aman</span>
+        <h3>2. Sanitasi Input</h3>
+        <p>Lihat perbandingan data mentah (sebelum) dan hasil sanitasi (sesudah) untuk spasi tambahan maupun simbol HTML.</p>
+      </a>
+
+      <a href="/demo/escape-html" class="demo-card">
+        <span class="demo-badge <%= vulnDemoEnabled ? 'demo-badge--warn' : 'demo-badge--off' %>"><%= vulnDemoEnabled ? 'Mode Demo Aktif' : 'Nonaktif Default' %></span>
+        <h3>3. HTML Escaping</h3>
+        <p>Bandingkan output auto-escape EJS (<code>&lt;%= %&gt;</code>) dengan raw HTML (<code>&lt;%- %&gt;</code>).</p>
+      </a>
+
+      <a href="/demo/sql-injection" class="demo-card">
+        <span class="demo-badge <%= vulnDemoEnabled ? 'demo-badge--warn' : 'demo-badge--off' %>"><%= vulnDemoEnabled ? 'Mode Demo Aktif' : 'Nonaktif Default' %></span>
+        <h3>4. SQL Injection</h3>
+        <p>Bandingkan query PostgreSQL berparameter (<code>$1</code>) melawan penyambungan string SQL manual menggunakan <code>' OR '1'='1</code>.</p>
+      </a>
+
+      <a href="/demo/xss" class="demo-card">
+        <span class="demo-badge <%= vulnDemoEnabled ? 'demo-badge--warn' : 'demo-badge--off' %>"><%= vulnDemoEnabled ? 'Mode Demo Aktif' : 'Nonaktif Default' %></span>
+        <h3>5. Cross-Site Scripting (XSS)</h3>
+        <p>Uji payload <code>&lt;script&gt;alert('XSS dari ' + document.cookie)&lt;/script&gt;</code> serta bandingkan proteksi escape &amp; CSP.</p>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= appName %> | Demo Validasi Server-Side</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+  <main class="container workspace">
+    <div class="section-eyebrow">Topik 1 · Validasi Server-Side</div>
+    <h1>Validasi Input Server-Side</h1>
+    <p>Aturan validasi tetap berjalan di server meskipun validasi HTML frontend dilewati (centang opsi bypass di bawah atau kirim request langsung melalui curl/Postman).</p>
+
+    <%- include('../partials/demo-nav') %>
+
+    <section class="settings-card">
+      <label class="day" style="margin-bottom:1rem;">
+        <input type="checkbox" id="bypassHtmlValidation">
+        Lewati validasi HTML frontend (<code>novalidate</code>) untuk menguji pertahanan backend
+      </label>
+
+      <form id="validasiDemoForm" method="post" action="/demo/validasi-server-side">
+        <label>Nama Produk
+          <input name="nama" value="<%= old.nama %>" required maxlength="150" placeholder="Contoh: Kopi Susu">
+        </label>
+        <label>Kategori
+          <select name="kategori" required>
+            <option value="">Pilih kategori</option>
+            <% ['Makanan', 'Minuman', 'Camilan', 'Lainnya'].forEach(kat => { %>
+              <option value="<%= kat %>" <%= old.kategori === kat ? 'selected' : '' %>><%= kat %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label>Harga (Rp)
+          <input name="harga" type="number" min="1" max="9999999999.99" step="0.01" value="<%= old.harga %>" required placeholder="Contoh: 18000">
+        </label>
+        <label>Stok
+          <input name="stok" type="number" min="0" max="2147483647" step="1" value="<%= old.stok %>" required placeholder="Contoh: 25">
+        </label>
+        <button type="submit">Kirim ke Server</button>
+      </form>
+
+      <% if (errors.length) { %>
+        <div class="demo-errors" role="alert">
+          <strong>Ditolak oleh Server (HTTP 400):</strong>
+          <ul>
+            <% errors.forEach(err => { %>
+              <li><%= err %></li>
+            <% }) %>
+          </ul>
+        </div>
+      <% } %>
+
+      <% if (result) { %>
+        <div class="demo-success" role="status">
+          <strong>Validasi Server Berhasil (HTTP 200):</strong>
+          <pre class="demo-code"><%= JSON.stringify(result, null, 2) %></pre>
+        </div>
+      <% } %>
+    </section>
+  </main>
+  <script src="/js/demo.js" defer></script>
+</body>
+</html>

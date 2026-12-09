@@ -3,7 +3,7 @@
     <a href="/" class="navbar-brand"><span class="brand-dot"></span>SahabatUMKM</a>
     <div class="navbar-links">
       <% const links = isOwner
-        ? [['/', 'Katalog'], ['/chat','Chat'], ['/pemilik','Ruang Pemilik'], ['/produk','Produk'], ['/reservasi','Reservasi'], ['/alat','Konten & FAQ'], ['/evaluasi','Evaluasi AI'], ['/pengaturan','Pengaturan']]
+        ? [['/', 'Katalog'], ['/chat','Chat'], ['/pemilik','Ruang Pemilik'], ['/produk','Produk'], ['/reservasi','Reservasi'], ['/alat','Konten & FAQ'], ['/evaluasi','Evaluasi AI'], ['/demo','Lab Keamanan'], ['/pengaturan','Pengaturan']]
         : [['/', 'Beranda'], ['/#katalog','Menu'], ['/chat','Tanya Asisten'], ['/chat#bookingPanel','Reservasi']];
         for (const [url, label] of links) { %>
         <a href="<%= url %>" class="nav-link <%= currentPath === url ? 'active' : '' %>" <% if (currentPath === url) { %>aria-current="page"<% } %>><%= label %></a>

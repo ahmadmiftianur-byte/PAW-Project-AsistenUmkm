@@ -8,12 +8,13 @@ router.get('/login', (req, res) => req.session.owner ? res.redirect('/pemilik') 
 router.get('/produk', requireOwner, (req, res) => res.render('produk', { appName: 'SahabatUMKM' }));
 router.post('/api/login', rateLimit, async (req, res) => {
   const { username, password } = req.body;
-  if (typeof username !== 'string' || typeof password !== 'string' || password.length > 200) {
+  if (typeof username !== 'string' || typeof password !== 'string' || !username.trim() || !password || username.trim().length > 80 || password.length > 200) {
     return res.status(400).json({ success: false, message: 'Isi username dan password.' });
   }
+  const cleanUsername = username.trim();
   const { rows } = await db.query('SELECT * FROM pemilik WHERE id = 1');
   const owner = rows[0];
-  if (!owner || owner.username !== username || !verifyPassword(password, owner.password_hash)) {
+  if (!owner || owner.username !== cleanUsername || !verifyPassword(password, owner.password_hash)) {
     return res.status(401).json({ success: false, message: 'Username atau password salah.' });
   }
   req.renewSession().owner = true;

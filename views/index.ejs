@@ -1,4 +1,6 @@
 <% const safeUsaha = typeof usaha !== 'undefined' && usaha ? usaha : null; %>
+<% const safeProduk = Array.isArray(produk) ? produk : []; %>
+<% const safeSearch = typeof searchQuery === 'string' ? searchQuery : ''; %>
 <!doctype html>
 <html lang="id">
 <head>
@@ -34,7 +36,7 @@
           <a href="/chat#bookingPanel" class="hero-btn-ghost">Buat reservasi</a>
         </div>
       </section>
-      <% const safeProduk = Array.isArray(produk) ? produk : []; %>
+
       <section id="katalog">
         <div class="section-header">
           <div>
@@ -44,11 +46,20 @@
           <% if (isOwner) { %><a href="/produk" class="btn-outline btn-sm">Kelola produk</a><% } %>
         </div>
 
+        <form class="catalog-search" method="get" action="/#katalog">
+          <input class="form-input" type="search" name="q" value="<%= safeSearch %>" maxlength="100" placeholder="Cari produk berdasarkan nama, kategori, atau deskripsi…" aria-label="Cari produk">
+          <button type="submit" class="btn-primary">Cari</button>
+          <% if (safeSearch) { %><a href="/#katalog" class="btn-ghost">Reset</a><% } %>
+        </form>
+        <% if (safeSearch) { %>
+        <p class="search-summary">Hasil pencarian untuk: <strong><%= safeSearch %></strong> (<%= safeProduk.length %> produk ditemukan)</p>
+        <% } %>
+
         <% if (safeProduk.length === 0) { %>
         <div class="empty-state" style="background:var(--clr-surface); border:1px solid var(--clr-border); border-radius:var(--radius-2xl);">
           <div class="empty-state-icon">🛍️</div>
-          <div class="empty-state-title">Belum ada produk</div>
-          <p style="font-size:.85rem;">Katalog akan tampil setelah pemilik menambahkan produk.</p>
+          <div class="empty-state-title"><%= safeSearch ? 'Produk tidak ditemukan' : 'Belum ada produk' %></div>
+          <p style="font-size:.85rem;"><%= safeSearch ? 'Tidak ada produk yang cocok dengan kata kunci tersebut.' : 'Katalog akan tampil setelah pemilik menambahkan produk.' %></p>
         </div>
         <% } else { %>
         <div class="product-grid">
@@ -71,8 +82,6 @@
         </div>
         <% } %>
       </section>
-
-      
 
     </div>
   </main>

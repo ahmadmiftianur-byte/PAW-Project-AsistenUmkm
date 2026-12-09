@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= appName %> | Demo SQL Injection</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+  <main class="container workspace">
+    <div class="section-eyebrow">Topik 4 · SQL Injection (Mode Demo Lokal)</div>
+    <h1>Pengujian SQL Injection pada Tabel Produk</h1>
+    <p>Membandingkan query berparameter (<code>$1</code>) pada PostgreSQL melawan penggabungan string SQL secara langsung.</p>
+
+    <%- include('../partials/demo-nav') %>
+
+    <section class="settings-card">
+      <div class="owner-links" style="margin-bottom:1rem;">
+        <button type="button" class="reset-chat" data-fill-target="sqliInput" data-fill-value="' OR '1'='1">Payload SQLi: ' OR '1'='1</button>
+        <button type="button" class="reset-chat" data-fill-target="sqliInput" data-fill-value="Kopi">Pencarian Normal: Kopi</button>
+      </div>
+
+      <form method="get" action="/demo/sql-injection">
+        <label>Kata Kunci Pencarian Produk
+          <input id="sqliInput" name="q" value="<%= query %>" placeholder="Contoh: ' OR '1'='1">
+        </label>
+        <button type="submit">Jalankan Perbandingan Query</button>
+      </form>
+
+      <% if (searched) { %>
+        <div class="demo-compare">
+          <div class="demo-box demo-box--safe">
+            <h3>AMAN — Parameterized Query (<code>$1</code>)</h3>
+            <pre class="demo-code">SELECT ... FROM produk WHERE nama ILIKE $1 ...
+Parameter [$1]: <%= JSON.stringify('%' + query + '%') %></pre>
+            <p><strong>Jumlah hasil:</strong> <%= safeResults.length %> produk</p>
+            <ul>
+              <% safeResults.forEach(p => { %>
+                <li><%= p.nama %> — Rp<%= Number(p.harga).toLocaleString('id-ID') %></li>
+              <% }) %>
+            </ul>
+          </div>
+
+          <div class="demo-box demo-box--vuln">
+            <h3>RENTAN — String Concatenation</h3>
+            <pre class="demo-code"><%= unsafeQueryString %></pre>
+            <% if (unsafeError) { %>
+              <div class="demo-errors">SQL Error: <%= unsafeError %></div>
+            <% } else { %>
+              <p><strong>Jumlah hasil:</strong> <%= unsafeResults.length %> produk</p>
+              <ul>
+                <% unsafeResults.forEach(p => { %>
+                  <li><%= p.nama %> — Rp<%= Number(p.harga).toLocaleString('id-ID') %></li>
+                <% }) %>
+              </ul>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+    </section>
+  </main>
+  <script src="/js/demo.js" defer></script>
+</body>
+</html>

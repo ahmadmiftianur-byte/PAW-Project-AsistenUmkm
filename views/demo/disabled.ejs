@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= appName %> | Demo Keamanan Nonaktif</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+  <main class="container workspace">
+    <div class="section-eyebrow">Proteksi Produksi</div>
+    <h1>Demo Kerentanan Dinonaktifkan</h1>
+    <%- include('../partials/demo-nav') %>
+    <section class="settings-card">
+      <p>Halaman <code><%= path %></code> sengaja menonaktifkan perilaku rentan secara default agar aplikasi tetap aman.</p>
+      <p style="margin-top:.75rem;">Untuk mengaktifkannya khusus saat pengujian praktikum lokal, tambahkan baris berikut di file <code>.env</code> lalu restart server:</p>
+      <pre class="demo-code">ENABLE_VULN_DEMO=true</pre>
+      <p style="margin-top:.75rem; color:#b45309;"><strong>Peringatan:</strong> Kembalikan ke <code>ENABLE_VULN_DEMO=false</code> atau hapus baris tersebut setelah selesai praktikum.</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -22,7 +22,7 @@ async function loadProducts() {
     remove.onclick = async () => {
       if (!confirm('Hapus produk '+item.nama+'?')) return;
       remove.disabled = true;
-      try { await api('/api/produk/'+item.id, 'DELETE'); await loadProducts(); feedback('Produk dihapus.'); }
+      try { await api('/api/produk/' + encodeURIComponent(item.id), 'DELETE'); await loadProducts(); feedback('Produk dihapus.'); }
       catch (error) { feedback(error.message); remove.disabled = false; }
     };
     card.append(name, price, edit, remove);
@@ -32,7 +32,7 @@ async function loadProducts() {
 bindForm('produkForm', async data => {
   const id = data.id;
   delete data.id;
-  await api('/api/produk'+(id ? '/'+id : ''), id ? 'PUT' : 'POST', data);
+  await api('/api/produk' + (id ? '/' + encodeURIComponent(id) : ''), id ? 'PUT' : 'POST', data);
   form.reset();
   await loadProducts();
   feedback('Produk disimpan.');

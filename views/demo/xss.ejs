@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= appName %> | Demo XSS</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+  <main class="container workspace">
+    <div class="section-eyebrow">Topik 5 · Cross-Site Scripting (Mode Demo Lokal)</div>
+    <h1>Pengujian Reflected XSS</h1>
+    <p>Uji payload script berbahaya. Pada halaman aplikasi utama (seperti <a href="/chat">Chat AI</a> dan <a href="/#katalog">Katalog</a>), output di-escape dan dilindungi header <code>Content-Security-Policy: script-src 'self'</code>.</p>
+
+    <%- include('../partials/demo-nav') %>
+
+    <section class="settings-card">
+      <div class="owner-links" style="margin-bottom:1rem;">
+        <button type="button" class="reset-chat" data-fill-target="xssInput" data-fill-value="<script>alert('XSS dari ' + document.cookie)</script>">Payload XSS Wajib</button>
+      </div>
+
+      <form method="get" action="/demo/xss">
+        <label>Input Pesan
+          <input id="xssInput" name="input" value="<%= input %>" placeholder="<script>alert('XSS dari ' + document.cookie)</script>">
+        </label>
+        <button type="submit">Uji Payload XSS</button>
+      </form>
+
+      <% if (submitted) { %>
+        <div class="demo-compare">
+          <div class="demo-box demo-box--safe">
+            <h3>AMAN — Auto-Escape (<code>&lt;%= input %&gt;</code>)</h3>
+            <div style="margin-top:.5rem; padding:.75rem; background:#f8fafc; border-radius:6px;"><%= input %></div>
+          </div>
+          <div class="demo-box demo-box--vuln">
+            <h3>RENTAN — Tanpa Escape (<code>&lt;%- input %&gt;</code>)</h3>
+            <p style="font-size:.82rem; color:#991b1b;">Jika payload berisi <code>&lt;script&gt;</code>, browser mengeksekusinya di konteks origin aplikasi:</p>
+            <div style="margin-top:.5rem; padding:.75rem; background:#fef2f2; border-radius:6px;"><%- input %></div>
+          </div>
+        </div>
+      <% } %>
+    </section>
+  </main>
+  <script src="/js/demo.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= appName %> | Demo HTML Escaping</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+  <main class="container workspace">
+    <div class="section-eyebrow">Topik 3 · HTML Escaping (Mode Demo Lokal)</div>
+    <h1>Perbandingan Output EJS: <code>&lt;%= %&gt;</code> vs <code>&lt;%- %&gt;</code></h1>
+    <p>Bandingkan bagaimana browser merender teks yang di-escape secara otomatis oleh EJS dengan output HTML mentah.</p>
+
+    <%- include('../partials/demo-nav') %>
+
+    <section class="settings-card">
+      <div class="owner-links" style="margin-bottom:1rem;">
+        <button type="button" class="reset-chat" data-fill-target="escapeInput" data-fill-value="<b>apa gitu</b>">Payload: &lt;b&gt;apa gitu&lt;/b&gt;</button>
+        <button type="button" class="reset-chat" data-fill-target="escapeInput" data-fill-value="<img src=x onerror=alert(1)>">Payload: &lt;img src=x onerror=alert(1)&gt;</button>
+      </div>
+
+      <form method="get" action="/demo/escape-html">
+        <label>Payload Pengujian
+          <input id="escapeInput" name="input" value="<%= input %>" placeholder="Masukkan teks atau tag HTML">
+        </label>
+        <button type="submit">Uji Output</button>
+      </form>
+
+      <% if (submitted) { %>
+        <div class="demo-compare">
+          <div class="demo-box demo-box--safe">
+            <h3>AMAN — Auto-Escape (<code>&lt;%= input %&gt;</code>)</h3>
+            <div style="margin-top:.5rem; padding:.75rem; background:#f8fafc; border-radius:6px;"><%= input %></div>
+          </div>
+          <div class="demo-box demo-box--vuln">
+            <h3>RENTAN — Raw HTML (<code>&lt;%- input %&gt;</code>)</h3>
+            <div style="margin-top:.5rem; padding:.75rem; background:#fef2f2; border-radius:6px;"><%- input %></div>
+          </div>
+        </div>
+      <% } %>
+    </section>
+  </main>
+  <script src="/js/demo.js" defer></script>
+</body>
+</html>

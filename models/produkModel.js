@@ -6,6 +6,18 @@ const ProdukModel = {
     return rows;
   },
 
+  async search(keyword) {
+    const pattern = `%${keyword}%`;
+    const { rows } = await db.query(
+      `SELECT id, nama, kategori, harga, stok, deskripsi, created_at, updated_at
+       FROM produk
+       WHERE nama ILIKE $1 OR kategori ILIKE $1 OR COALESCE(deskripsi, '') ILIKE $1
+       ORDER BY id ASC`,
+      [pattern]
+    );
+    return rows;
+  },
+
   async getById(id) {
     const { rows } = await db.query(
       'SELECT id, nama, kategori, harga, stok, deskripsi, created_at, updated_at FROM produk WHERE id = $1',

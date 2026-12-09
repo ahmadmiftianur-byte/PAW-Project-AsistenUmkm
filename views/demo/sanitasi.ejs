@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= appName %> | Demo Sanitasi Input</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+  <main class="container workspace">
+    <div class="section-eyebrow">Topik 2 · Sanitasi Input</div>
+    <h1>Sanitasi Input (Sebelum vs Sesudah)</h1>
+    <p>Input yang valid tetap dibersihkan di server (hapus spasi depan/belakang, normalisasi spasi berlebih, serta escaping karakter HTML).</p>
+
+    <%- include('../partials/demo-nav') %>
+
+    <section class="settings-card">
+      <div class="owner-links" style="margin-bottom:1rem;">
+        <button type="button" class="reset-chat" data-fill-target="teksSanitasi" data-fill-value="   Rizki Ramadan   ">Contoh Spasi: "  Rizki Ramadan  "</button>
+        <button type="button" class="reset-chat" data-fill-target="teksSanitasi" data-fill-value="<b>tes</b>">Contoh HTML: &lt;b&gt;tes&lt;/b&gt;</button>
+      </div>
+
+      <form method="post" action="/demo/sanitasi">
+        <label>Teks Input
+          <input id="teksSanitasi" name="teks" value="<%= before ? before.teks : '' %>" placeholder="Ketik teks dengan spasi berlebih atau tag HTML">
+        </label>
+        <label>Email Kontak (opsional)
+          <input name="email_input" value="<%= before ? before.email_input : '' %>" placeholder="Contoh: Budi.Santoso+promo@GMAIL.com">
+        </label>
+        <button type="submit">Proses Sanitasi</button>
+      </form>
+
+      <% if (before && after) { %>
+        <div class="demo-compare">
+          <div class="demo-box demo-box--vuln">
+            <h3>Sebelum Sanitasi (Raw)</h3>
+            <p><strong>Teks:</strong> <code><%= JSON.stringify(before.teks) %></code> (<%= before.teksLength %> karakter)</p>
+            <% if (before.email_input) { %>
+              <p><strong>Email:</strong> <code><%= before.email_input %></code></p>
+            <% } %>
+          </div>
+          <div class="demo-box demo-box--safe">
+            <h3>Sesudah Sanitasi (Server)</h3>
+            <p><strong>Trim &amp; Normalisasi Spasi:</strong> <code><%= JSON.stringify(after.teksTrimmed) %></code> (<%= after.teksTrimmedLength %> karakter)</p>
+            <p><strong>HTML Entity Escaped:</strong> <code><%= after.teksEscaped %></code></p>
+            <% if (after.email_input) { %>
+              <p><strong>Email Ternormalisasi:</strong> <code><%= after.email_input %></code></p>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+    </section>
+  </main>
+  <script src="/js/demo.js" defer></script>
+</body>
+</html>

@@ -1,7 +1,10 @@
 async function api(url, method = 'GET', body) {
   const response = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
   const data = await response.json();
-  if (!response.ok) throw new Error(data.message || 'Permintaan gagal.');
+  if (!response.ok) {
+    const detail = Array.isArray(data.errors) && data.errors.length ? data.errors.join(' ') : '';
+    throw new Error(detail ? `${data.message} ${detail}` : (data.message || 'Permintaan gagal.'));
+  }
   return data;
 }
 function feedback(message) { document.getElementById('feedback').textContent = message; }

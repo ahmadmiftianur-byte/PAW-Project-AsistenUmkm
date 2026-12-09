@@ -1,42 +1,17 @@
-#  pengujian Week 11
+# SahabatUMKM — PPAW Project Berkelanjutan
 
+Platform katalog UMKM, reservasi slot layanan, kotak masuk eskalasi pelanggan, serta asisten AI berbasis Google Gemini (Express.js + EJS + PostgreSQL).
 
+## Pengujian Week 11 (Vitest & Supertest)
 
-pass:
-    pemilik pass ahmy1234567890
-
-
-<<<<<<< HEAD
-## Pengujian :
-
-
+```powershell
+npm test
 npm run test:unit
 npm run test:integration
 npm run test:coverage
-=======
-
-## Pengujian:
-
-npm run test:unit:
-<img width="1123" height="506" alt="image" src="https://github.com/user-attachments/assets/eb111fe8-4802-469a-961b-ff0d182b54bd" />
-
-npm run test:integration:
-<img width="1193" height="880" alt="image" src="https://github.com/user-attachments/assets/dff22a33-5fe8-42ca-bd20-df4d5979e1dc" />
-
-npm run test:coverage:
-<img width="1278" height="915" alt="image" src="https://github.com/user-attachments/assets/7a107c99-51a0-4bf6-a7e4-acd8ee477800" />
-
->>>>>>> 0eb6c1a84a84461cd16492f78e130de998c63bc1
 ```
 
-
-
-
-<<<<<<< HEAD
-
-
-=======
->>>>>>> 0eb6c1a84a84461cd16492f78e130de998c63bc1
+> Untuk detail laporan pengujian Week 11, lihat [tugas/week11-tugas.md](tugas/week11-tugas.md). Untuk laporan pengujian keamanan Week 12, lihat [tugas/week12-tugas.md](tugas/week12-tugas.md).
 
 ---
 
