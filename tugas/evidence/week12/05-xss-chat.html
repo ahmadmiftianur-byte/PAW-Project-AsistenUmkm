@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SahabatUMKM | AI Assistant</title>
+  <meta name="description" content="Tanya apapun tentang usaha kami kepada AI Assistant">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="../../../public/css/style.css" rel="stylesheet">
+</head>
+<body><div style="background:#fff0b7;padding:12px;color:#533f00;font:14px system-ui;text-align:center"><strong>WEEK12 · BUKTI PENGUJIAN</strong> — Respons Express/Supertest dengan model database dan Gemini dimock. Dibuka offline.</div>
+  <nav class="main-navbar" aria-label="Navigasi utama">
+  <div class="container">
+    <a href="/" class="navbar-brand"><span class="brand-dot"></span>SahabatUMKM</a>
+    <div class="navbar-links">
+      
+        <a href="/" class="nav-link " >Katalog</a>
+      
+        <a href="/chat" class="nav-link active" aria-current="page">Chat</a>
+      
+        <a href="/pemilik" class="nav-link " >Ruang Pemilik</a>
+      
+        <a href="/produk" class="nav-link " >Produk</a>
+      
+        <a href="/reservasi" class="nav-link " >Reservasi</a>
+      
+        <a href="/alat" class="nav-link " >Konten &amp; FAQ</a>
+      
+        <a href="/evaluasi" class="nav-link " >Evaluasi AI</a>
+      
+        <a href="/demo" class="nav-link " >Lab Keamanan</a>
+      
+        <a href="/pengaturan" class="nav-link " >Pengaturan</a>
+      
+      
+        <button class="nav-link exit" id="navLogout" type="button">Keluar</button>
+        <script src="../../../public/js/logout.js" defer></script>
+      
+    </div>
+  </div>
+</nav>
+
+
+  <main style="padding:1.5rem 0;">
+    <div class="container">
+      <div class="chat-layout">
+
+        <!-- Sidebar Info Usaha -->
+        <aside class="chat-sidebar">
+          <div class="sidebar-section-title">Info Usaha</div>
+          <div id="sidebarContent">
+            <div class="sidebar-info-item">
+              <span class="sidebar-info-icon">🏪</span>
+              <div>
+                <div class="sidebar-info-label">Nama Usaha</div>
+                <div class="sidebar-info-value" id="sUsahaName">Warung Uji</div>
+              </div>
+            </div>
+            <div class="sidebar-info-item">
+              <span class="sidebar-info-icon">🕐</span>
+              <div>
+                <div class="sidebar-info-label">Jam Buka</div>
+                <div class="sidebar-info-value" id="sUsahaJam">Memuat…</div>
+              </div>
+            </div>
+            <div class="sidebar-info-item">
+              <span class="sidebar-info-icon">📍</span>
+              <div>
+                <div class="sidebar-info-label">Lokasi</div>
+                <div class="sidebar-info-value" id="sUsahaLokasi">Memuat…</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-divider"></div>
+
+          <div class="sidebar-section-title">Pertanyaan Cepat</div>
+          <button class="quick-chip" data-msg="Apa saja menu yang tersedia?">🍽️ Lihat menu</button>
+          <button class="quick-chip" data-msg="Berapa jam operasional usaha ini?">🕐 Jam buka</button>
+          <button class="quick-chip" data-msg="Di mana lokasi usaha ini?">📍 Lokasi</button>
+          <button class="quick-chip" data-msg="Saya ingin membuat reservasi">📅 Buat reservasi</button>
+          <button class="quick-chip" data-msg="Rekomendasikan dua pilihan dari katalog beserta harga dan alasannya.">Rekomendasi menu</button>
+
+          <div class="chat-divider"></div>
+
+          <div class="workflow">
+  <details id="bookingPanel">
+    <summary>Reservasi</summary>
+    <p>Waktu dalam WIB. Pilih slot lalu periksa ringkasan sebelum menyimpan.</p>
+    <form id="bookingForm">
+      <label>Nama<input name="nama_pelanggan" required maxlength="150" autocomplete="name"></label>
+      <label>Layanan<input name="layanan" required maxlength="150"></label>
+      <label>Tanggal<input type="date" name="tanggal" id="bookingDate" required></label>
+      <label>Slot tersedia<select name="jam" id="bookingTime" required><option value="">Pilih tanggal dahulu</option></select></label>
+      <label>Catatan<textarea name="catatan" maxlength="1000"></textarea></label>
+      <button>Periksa ringkasan</button>
+    </form>
+    <div id="bookingReview" hidden>
+      <p id="bookingSummary"></p>
+      <button id="bookingConfirm">Konfirmasi dan simpan</button>
+      <button id="bookingBack">Ubah pilihan</button>
+    </div>
+  </details>
+  <details>
+    <summary>Hubungi Pemilik</summary>
+    <form id="escalationForm">
+      <label>Nama<input name="nama" required maxlength="150"></label>
+      <label>Kontak untuk dihubungi<input name="kontak" required maxlength="150" placeholder="Telepon atau email"></label>
+      <label>Pesan<textarea name="pesan" required maxlength="1000"></textarea></label>
+      <button>Kirim ke pemilik</button>
+    </form>
+  </details>
+  <p id="workflowStatus" role="status" aria-live="polite"></p>
+</div>
+
+        </aside>
+
+        <!-- Chat Utama -->
+        <div class="chat-main">
+          <div class="chat-header">
+            <div class="chat-header-avatar">🤖</div>
+            <div style="flex:1;">
+              <div class="chat-header-name">Asisten AI — Warung Uji</div>
+              <div class="chat-header-status" id="chatStatus" role="status">Informasi usaha dan bantuan AI</div>
+            </div>
+            <button type="button" id="resetChat" class="reset-chat">Chat baru</button>
+          </div>
+
+          <div class="chat-messages" id="chatMessages" role="log" aria-label="Percakapan"></div>
+
+          <div class="chat-input-area">
+            <form class="chat-input-form" id="chatForm" autocomplete="off">
+              <textarea
+                class="chat-input"
+                id="chatInput" aria-label="Pertanyaan"
+                placeholder="Ketik pertanyaan Anda…"
+                rows="1"
+                maxlength="500"
+              ></textarea>
+              <button type="submit" class="chat-send-btn" id="sendBtn" title="Kirim pesan">✉️</button>
+            </form>
+            <div class="chat-hint">Enter untuk kirim · Shift+Enter untuk baris baru · Maks. 500 karakter</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="../../../public/js/chat-workflow.js" defer></script>
+  <script src="snapshot-network.js"></script><script src="../../../public/js/chat.js" defer></script>
+</body>
+</html>

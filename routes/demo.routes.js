@@ -8,11 +8,13 @@ router.post('/demo/validasi-server-side', requireOwner, demoController.handleVal
 router.get('/demo/sanitasi', requireOwner, demoController.showSanitasiForm);
 router.post('/demo/sanitasi', requireOwner, demoController.handleSanitasiDemo);
 
-if (process.env.ENABLE_VULN_DEMO === 'true') {
+if (require('../middlewares/localDemo').enabled()) {
   const demoUnsafeController = require('../controllers/demo.unsafe.controller');
-  router.get('/demo/escape-html', requireOwner, demoUnsafeController.escapeHtmlDemo);
-  router.get('/demo/sql-injection', requireOwner, demoUnsafeController.sqlInjectionDemo);
-  router.get('/demo/xss', requireOwner, demoUnsafeController.xssDemo);
+  const { requireLocalDemo } = require('../middlewares/localDemo');
+  router.get('/demo/escape-html', requireOwner, requireLocalDemo, demoUnsafeController.escapeHtmlDemo);
+  router.get('/demo/sql-injection', requireOwner, requireLocalDemo, demoUnsafeController.sqlInjectionDemo);
+  router.get('/demo/xss', requireOwner, requireLocalDemo, demoUnsafeController.xssDemo);
+  router.get('/demo/raw-frame', requireOwner, requireLocalDemo, demoUnsafeController.rawFrame);
 } else {
   router.get(
     ['/demo/escape-html', '/demo/sql-injection', '/demo/xss'],

@@ -1,138 +1,209 @@
 # Pengujian Keamanan Aplikasi — PPAW Week 12
 
-**Project:** SahabatUMKM (melanjutkan repository praktikum sebelumnya)
-**Nama / NIM:** Ahmad Miftianur Aqmal Aulia — 20250140117
+## 1. Identitas dan lingkungan
 
----
+- Nama Ahmad Miftianur Aqmal Aulia
+- NIM 20250140117
+- Kelas D, pengerjaan individu
+- Tanggal pengujian 15 Desember 2026
+- [Repository SahabatUMKM](https://github.com/ahmadmiftianur-byte/PAW-Project-AsistenUmkm)
+- [Referensi dosen](https://github.com/Kakonoomoide/PAW-ANTARA-WEEK12)
 
-## 1. Ringkasan Alur Data & Target Pengujian
+Proyek ini melanjutkan SahabatUMKM dengan Express, EJS, PostgreSQL, dan Gemini. Referensi dosen digunakan untuk memahami lima jenis pengujian. Struktur proyek dan fitur usaha tetap digunakan.
 
-Pengujian keamanan dilakukan langsung pada fitur aplikasi **SahabatUMKM** serta melalui halaman **Lab Keamanan (`/demo`)** yang terintegrasi untuk membandingkan mekanisme aman dan rentan secara terkontrol:
+**Batas hasil pengujian.** Pengujian otomatis menggunakan HTTP Supertest dengan model PostgreSQL dan Gemini yang dimock. Respons HTML disimpan, kemudian benar-benar dibuka dan diuji di Chrome. Screenshot diberi label lingkungan pengujian. Perbandingan EJS dibuat menggunakan template asli dan dibuka dalam browser. Screenshot tersebut bukan hasil koneksi ke database utama. Eksekusi SQL pada PostgreSQL nyata dan pengujian ulang secara langsung di server utama masih perlu dilakukan karena koneksi lokal dari lingkungan pengerjaan tidak dapat dijangkau.
 
-- **Validasi Server-Side:** `/produk` (`POST /api/produk`, `PUT /api/produk/:id`), `/pengaturan` (`PUT /api/usaha`), `/login` (`POST /api/login`), dan `/demo/validasi-server-side`.
-- **Sanitasi Input:** `utils/sanitize.js`, `middlewares/validateChatInput.js`, dan `/demo/sanitasi`.
-- **HTML Escaping:** Template EJS (`<%= %>` vs `<%- %>`) pada `/`, `/chat`, `/pemilik`, dan `/demo/escape-html`.
-- **SQL Injection:** Pencarian katalog (`GET /?q=...` dan `GET /api/produk?q=...` menggunakan PostgreSQL parameterized query `$1`) serta perbandingan di `/demo/sql-injection`.
-- **XSS & CSP:** Fitur Chat AI (`/chat`, `POST /api/chat`), pencarian katalog (`/?q=...`), header `Content-Security-Policy`, dan perbandingan di `/demo/xss`.
+Tidak ada data usaha utama yang dipakai untuk payload, dihapus, atau dinyatakan berhasil berubah.
 
----
+## 2. Alur data yang diperiksa
 
-## 2. Temuan Sebelum Perbaikan & Perbaikan yang Dilakukan
+| Fitur | Alur input sampai output |
+|---|---|
+| Produk | Form/JSON → autentikasi → controller → validateProduct → model dengan parameter SQL → JSON → textContent/EJS |
+| Pencarian | Parameter q → trim dan batas panjang → ProdukModel.search → ILIKE $1 dengan nilai terpisah → EJS auto-escape |
+| Chat | Pesan → validasi server → konteks usaha → Gemini atau jawaban lokal → output browser yang di-escape |
+| Lab sanitasi | Form POST → trim/normalisasi → hasil sebelum–sesudah dengan auto-escape |
+| Lab HTML mentah | Mode lokal khusus → EJS raw → iframe sandbox tanpa akses origin aplikasi |
 
-| Area | Temuan Sebelum Perbaikan | Perbaikan yang Diterapkan |
+## 3. Temuan awal dan perbaikan
+
+| Temuan dari kode awal | Perbaikan | Bukti |
 |---|---|---|
-| Validasi Produk & Usaha | Tidak ada batas maksimal `harga` (`NUMERIC(12,2)`) dan `stok` (`INTEGER`), serta belum ada pengecekan `typeof` string sehingga input ekstrem/objek berisiko memicu error DB 500 | Menambahkan validasi ketat `typeof`, panjang karakter, serta batas atas `harga <= 9999999999.99` dan `stok <= 2147483647` pada `controllers/produkController.js` dan `controllers/usaha.controller.js` |
-| DOM Output | `views/reservasi.ejs` dan `views/pengaturan.ejs` menyisipkan pesan server via `.innerHTML` | Mengganti dengan `textContent` / node DOM aman dan memindahkan inline `<script>` ke `public/js/` |
-| Content Security Policy | Belum ada header `Content-Security-Policy` dan security header lainnya | Menambahkan `middlewares/securityHeaders.js` (`script-src 'self'`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`) |
-| Pencarian Produk | Belum tersedia fitur pencarian produk untuk menguji query SQL | Menambahkan `ProdukModel.search(q)` berparameter (`ILIKE $1`) beserta form pencarian pada `views/index.ejs` |
-| Kebersihan Kode | Konflik merge & password plaintext di `README.md`, typo `poduckFormFields.ejs`, selisih timezone UTC pada modal reservasi, spasi ekstra `<textarea>` di `alat.ejs` | Dibersihkan dan diperbaiki pada seluruh file terkait |
+| Number([18000]) menjadi 18000 sehingga tipe array bisa lolos sebagai harga | Validasi jenis data sebelum konversi. Tolak array, objek, boolean, teks kosong, desimal berlebih, dan angka melampaui kapasitas kolom | Uji controller awal menghasilkan 201 dan satu panggilan model. Setelah perbaikan menghasilkan 400 dan nol panggilan model |
+| ID produk berupa angka sangat panjang hanya diperiksa dengan regex | ID dibatasi hingga batas INTEGER positif PostgreSQL | Integration test mengharapkan 400 tanpa query |
+| Lab dan CRUD memiliki aturan validasi sendiri | Keduanya menggunakan utils/validateProduct.js | Payload yang sama melewati validator yang sama |
+| Query demo rentan diarahkan ke tabel produk utama | Demo memakai tabel TEMP berisi tiga produk dummy, transaksi ROLLBACK, pembatasan input contoh, dan statement timeout | Unit test memastikan rollback dan pelepasan koneksi saat terjadi kegagalan |
+| Raw HTML ditampilkan dalam origin aplikasi utama | Raw HTML ditempatkan di iframe sandbox. Halaman frame juga memiliki CSP sandbox dan koneksi jaringan diblokir | Header diperiksa otomatis. Perilaku HTML mentah diamati di browser |
+| Flag demo rentan hanya bergantung pada konfigurasi | Tambahan pemeriksaan bukan production dan sumber koneksi loopback | Unit test menolak akses jaringan luar dan mode production |
+| Permintaan DELETE dari UI bisa tidak membawa body JSON | Helper API mengirim objek kosong untuk mutasi tanpa body | Pemeriksaan kode helper frontend dan pengujian endpoint |
 
----
+[Bukti sebelum–sesudah validasi](evidence/week12-before-after.json) berasal dari eksekusi controller dengan model mock. Bukti ini menunjukkan keputusan controller, bukan bukti penulisan PostgreSQL.
 
-## 3. Hasil Pengujian Keamanan
+## 4. Validasi input server-side
 
-### A. Validasi Input Server-Side
+Target utama adalah POST /api/produk dan PUT /api/produk/:id. Lab POST /demo/validasi-server-side memakai validator yang sama.
 
-- **Target:** `POST /api/produk` dan `POST /demo/validasi-server-side` (dengan opsi bypass validasi HTML `novalidate`).
-- **Skenario yang Diuji:**
-  1. Memasukkan angka sangat besar: `harga = 99999999999999`, `stok = 999999999999`.
-  2. Mengosongkan salah satu field wajib (`nama = ""`, `kategori = ""`).
-  3. Memasukkan tipe data tidak sesuai (`nama = { bad: true }` via API JSON atau teks non-angka pada `harga`).
-  4. Mengirim request langsung ke backend dengan menonaktifkan validasi HTML frontend (`novalidate` / `curl` / Supertest).
-- **Hasil Pengamatan:**
-  - Backend menolak seluruh input tidak valid dengan status **HTTP 400** (`Bad Request`) dan pesan kesalahan spesifik per aturan (mis. batas harga `1`–`9.999.999.999,99` dan stok `0`–`2.147.483.647`).
-  - Data tidak valid **tidak tersimpan** ke PostgreSQL dan tidak menimbulkan error 500.
-  - Validasi tetap berjalan meski atribut `required`, `min`, dan `max` di HTML dilewati.
-- **Status:** **AMAN**
-- **Screenshot:**
-  - Simpan screenshot pengujian form dengan `novalidate` aktif & respons error HTTP 400 pada `tugas/screenshots/01-validasi-server-side.png` lalu sisipkan di bawah ini:
-  - `![Validasi Server-Side](screenshots/01-validasi-server-side.png)`
+| Input | Hasil otomatis |
+|---|---|
+| harga 99999999999999 atau stok 999999999999 | HTTP 400 |
+| Nama kosong atau field nama tidak dikirim | HTTP 400 |
+| nama berupa objek, harga berupa array/boolean, stok berupa objek/array | HTTP 400 |
+| Body kosong | HTTP 400 |
+| Harga dengan lebih dari dua desimal | HTTP 400 |
+| ID angka melebihi INTEGER PostgreSQL | HTTP 400 |
 
----
+Request dikirim langsung melalui Supertest sehingga atribut required, min, max, dan maxlength pada HTML tidak menentukan hasilnya. Spy database tidak dipanggil setelah login untuk input tidak valid. Artinya input ditolak sebelum proses penyimpanan.
 
-### B. Sanitasi Input
+![Input tidak valid dan respons HTTP 400](screenshots/week12/01-validasi-server-side.png)
 
-- **Target:** `POST /demo/sanitasi` (`utils/sanitize.js`) serta `trimText` pada controller produk/usaha/chat.
-- **Payload yang Diuji:**
-  1. `   Rizki Ramadan   ` (spasi berlebih di awal, tengah, dan akhir)
-  2. `<b>tes</b>` (mengandung simbol markup HTML)
-  3. `Budi.Santoso+promo@GMAIL.com` (normalisasi email)
-- **Hasil Pengamatan:**
-  - Input `"   Rizki Ramadan   "` (19 karakter) dibersihkan menjadi `"Rizki Ramadan"` (13 karakter) tanpa mengubah makna teks valid.
-  - Input `"<b>tes</b>"` dikonversi menjadi entity HTML aman (`&lt;b&gt;tes&lt;&#x2F;b&gt;`) saat disanitasi untuk konteks teks HTML.
-  - Input email `"Budi.Santoso+promo@GMAIL.com"` dinormalisasi menjadi `"budisantoso@gmail.com"`.
-- **Status:** **AMAN**
-- **Screenshot:**
-  - Simpan screenshot perbandingan **Sebelum vs Sesudah Sanitasi** pada `tugas/screenshots/02-sanitasi-input.png`:
-  - `![Sanitasi Input](screenshots/02-sanitasi-input.png)`
+Screenshot menampilkan HTML respons server dari POST pada lab dengan nama kosong dan angka terlalu besar. Nilai payload dan pesan penolakan terlihat bersama. Tampilan checkbox yang tidak dicentang tidak berarti validasi HTML dipakai. Request ini dikirim langsung lewat Supertest.
 
----
+**Penilaian.** Input yang diuji berhasil ditolak pada sisi server. Ketahanan terhadap input lain perlu tetap diperiksa ketika fitur berubah.
 
-### C. HTML Escaping (`<%= %>` vs `<%- %>`)
+## 5. Sanitasi input
 
-- **Target:** `GET /demo/escape-html` (hanya aktif lokal saat `ENABLE_VULN_DEMO=true` di `.env`).
-- **Payload yang Diuji:**
-  1. `<b>apa gitu</b>`
-  2. `<img src=x onerror=alert(1)>`
-- **Hasil Pengamatan:**
-  - **Auto-Escape (`<%= input %>`):** Tag `<b>apa gitu</b>` ditampilkan apa adanya sebagai teks biasa, dan `<img src=x onerror=alert(1)>` tidak diproses sebagai elemen `<img>` oleh browser sehingga `alert(1)` tidak pernah berjalan.
-  - **Raw HTML (`<%- input %>`):** Browser memproses markup HTML secara langsung—teks menjadi tebal pada payload pertama, dan pada payload kedua browser mencoba memuat gambar `src=x` lalu mengeksekusi handler `onerror=alert(1)`.
-  - **Alasan:** Output dari input pengguna wajib menggunakan auto-escape `<%= %>` secara default agar karakter `<`, `>`, `"`, `'`, dan `&` diubah menjadi HTML entities dan tidak ditafsirkan sebagai DOM/script oleh browser.
-- **Status:** **AMAN** pada seluruh halaman aplikasi utama (memakai `<%= %>` dan `textContent`). Halaman `/demo/escape-html` menonaktifkan mode rentan secara default (`ENABLE_VULN_DEMO=false`).
-- **Screenshot:**
-  - Simpan screenshot perbandingan dua kotak output di `/demo/escape-html` pada `tugas/screenshots/03-html-escaping.png`:
-  - `![HTML Escaping](screenshots/03-html-escaping.png)`
+Payload pertama adalah tiga spasi di depan dan belakang Rizki Ramadan. Panjang awal 19 karakter dan panjang setelah normalisasi 13 karakter.
 
----
+![Perbandingan spasi sebelum dan sesudah sanitasi](screenshots/week12/02-sanitasi-spasi.png)
 
-### D. SQL Injection
+Payload kedua adalah dua spasi, <b>tes</b>, lalu dua spasi. Panjang awal 14 karakter dan hasil trim 10 karakter. Bentuk entity HTML ditampilkan terpisah untuk menjelaskan perlindungan pada konteks HTML.
 
-- **Target:** Pencarian katalog produk utama (`GET /?q=...`, `GET /api/produk?q=...`) dan halaman perbandingan `/demo/sql-injection` (saat `ENABLE_VULN_DEMO=true`).
-- **Payload yang Diuji:**
-  - `' OR '1'='1`
-- **Hasil Pengamatan:**
-  - **Fitur Pencarian Utama (AMAN):** `ProdukModel.search(q)` menggunakan parameterized query PostgreSQL (`WHERE nama ILIKE $1 OR kategori ILIKE $1 OR COALESCE(deskripsi, '') ILIKE $1` dengan parameter `["%' OR '1'='1%"]`). Payload diperlakukan sebagai teks pencarian literal sehingga mengembalikan **0 produk** (karena tidak ada produk bernama `' OR '1'='1`).
-  - **Kolom Rentan pada Lab Demo (`/demo/sql-injection`):** Query dibangun dengan string concatenation (`SELECT ... WHERE nama ILIKE '%' OR '1'='1%'`), sehingga kondisi `'1'='1'` selalu bernilai `TRUE` dan menampilkan **seluruh data produk** pada tabel `produk`.
-- **Status:** **AMAN** pada seluruh query aplikasi SahabatUMKM (`pg` parameterized query `$1, $2, ...`).
-- **Screenshot:**
-  - Simpan screenshot hasil pencarian dengan `' OR '1'='1` (pada katalog `/` maupun perbandingan di `/demo/sql-injection`) pada `tugas/screenshots/04-sql-injection.png`:
-  - `![SQL Injection](screenshots/04-sql-injection.png)`
+![Perbandingan teks HTML dan bentuk entity](screenshots/week12/02b-sanitasi-html.png)
 
----
+Pada CRUD, nama dan deskripsi dibersihkan dengan trim, tetapi markup tetap disimpan sebagai teks. Pengubahan menjadi entity dilakukan ketika output masuk ke HTML. Integration test memastikan nama menjadi Rizki Ramadan dan deskripsi tetap <b>tes</b> dalam parameter model. Pendekatan ini menghindari encoding ganda.
 
-### E. Cross-Site Scripting (XSS) & Content Security Policy (CSP)
+Normalisasi email Gmail dalam lab merupakan contoh tambahan sesuai referensi dosen. Normalisasi tersebut tidak diterapkan secara otomatis pada kontak pelanggan.
 
-- **Target:** Halaman Chat AI (`/chat`), Pencarian Katalog (`/?q=...`), dan perbandingan di `/demo/xss` (saat `ENABLE_VULN_DEMO=true`).
-- **Payload yang Diuji:**
-  - `<script>alert('XSS dari ' + document.cookie)</script>`
-- **Hasil Pengamatan:**
-  - **Pada Halaman Chat AI (`/chat`):** Input pengguna dirender ke DOM menggunakan `bubble.textContent = text` di `public/js/chat.js`, dan balasan bot melewati `escapeHtml()` sebelum diformat. Script tidak dieksekusi dan tampil sebagai teks biasa.
-  - **Pada Pencarian Katalog (`/?q=...`):** Query dirender dengan `<%= safeSearch %>` sehingga tag `<script>` tampil sebagai teks literal.
-  - **Perlindungan Tambahan (CSP):** Middleware `middlewares/securityHeaders.js` mengirimkan header `Content-Security-Policy: default-src 'self'; script-src 'self'; ...` sehingga inline script yang tidak berasal dari berkas JS resmi diblokir oleh browser, dan cookie session juga menggunakan flag `httpOnly: true` serta `sameSite: 'strict'` sehingga tidak dapat dibaca oleh `document.cookie`.
-  - **Pada Lab Demo (`/demo/xss` kotak rentan):** Ketika `ENABLE_VULN_DEMO=true`, kotak `<%- input %>` mengeksekusi script (menunjukkan risiko Reflected XSS bila output tidak di-escape dan CSP tidak diterapkan).
-- **Status:** **AMAN** pada seluruh aplikasi utama.
-- **Screenshot:**
-  - Simpan screenshot pengujian pada `/chat` (dan/atau `/demo/xss`) pada `tugas/screenshots/05-xss.png`:
-  - `![XSS Testing](screenshots/05-xss.png)`
+**Penilaian.** Spasi yang tidak diperlukan berhasil dibersihkan. Markup dipertahankan sebagai data dan di-escape sesuai konteks penampilan. Sanitasi dan output escaping memiliki fungsi berbeda.
 
----
+## 6. HTML escaping
 
-## 4. Hasil Pengujian Otomatis (Vitest & Supertest)
+Payload yang diuji bersama adalah:
 
-Pengujian unit dan integrasi dijalankan menggunakan `npm test` (Vitest dengan mock database & Gemini pada batas eksternal):
+```html
+<b>apa gitu</b> <img src=x onerror=alert(1)>
+```
 
-- **Total File Test:** `12 passed (12)`
-- **Total Kasus Uji:** `90 passed (90)` — mencakup pengujian keamanan Week 12 baru di `tests/unit/utils/sanitize.test.js` (3 test) dan `tests/integration/security-week12.test.js` (4 test).
-- **Kompilasi Template EJS:** `17/17` file `.ejs` (termasuk `views/demo/*`) terkompilasi tanpa error.
+![Perbandingan output EJS aman dan mentah](screenshots/week12/03-html-escaping.png)
 
----
+- Keluaran <%= input %> menampilkan tag sebagai teks. Tulisan tidak berubah menjadi elemen b dan elemen img tidak terbentuk dari payload.
+- Keluaran <%- input %> pada template frame memproses markup. Tulisan menjadi tebal dan browser sempat menampilkan dialog alert dengan isi 1.
+- Screenshot perbandingan diambil setelah dialog ditutup agar kedua keluaran dapat dilihat bersama.
 
-## 5. Catatan Menjalankan Pengujian Lokal & Mengambil Screenshot
+![Alert dari output mentah dalam sandbox](screenshots/week12/03b-alert-raw.png)
 
-1. Pastikan PostgreSQL lokal berjalan dan migrasi sudah diterapkan (`npm run db:migrate`, serta `npm run owner:create` bila belum ada akun pemilik).
-2. Untuk menguji Lab Topik #1 & #2 serta fitur utama yang aman, jalankan `npm run dev` dengan `.env` normal (`ENABLE_VULN_DEMO=false`).
-3. Khusus saat mengambil screenshot perbandingan rentan pada Topik #3 (`/demo/escape-html`), #4 (`/demo/sql-injection`), dan #5 (`/demo/xss`), ubah sementara di `.env`:
-   ```env
-   ENABLE_VULN_DEMO=true
-   ```
-   lalu restart `npm run dev`, login sebagai pemilik di `/login`, dan buka `/demo`. Setelah selesai mengambil screenshot, kembalikan ke `ENABLE_VULN_DEMO=false`.
+Pengamatan ini dilakukan pada hasil render template asli di file offline. Untuk file bukti offline, sumber frame diganti menjadi data URL dari hasil render raw-frame.ejs. Pada aplikasi HTTP, frame menggunakan endpoint terpisah dan tetap dibatasi sandbox.
+
+**Penilaian.** Auto-escape memberi perlindungan untuk output teks HTML. Raw HTML dapat menjalankan kode dari payload dan hanya digunakan pada demonstrasi lokal yang terisolasi. Input pengguna pada aplikasi utama harus menggunakan auto-escape atau textContent.
+
+## 7. SQL Injection
+
+Target pencarian katalog adalah GET /?q=... dan GET /api/produk?q=....
+
+Payload wajib:
+
+```text
+' OR '1'='1
+```
+
+Query aplikasi yang diperiksa:
+
+```sql
+SELECT ...
+FROM produk
+WHERE nama ILIKE $1
+   OR kategori ILIKE $1
+   OR COALESCE(deskripsi, '') ILIKE $1
+ORDER BY id ASC
+```
+
+Nilai parameter dikirim secara terpisah:
+
+```json
+["%' OR '1'='1%"]
+```
+
+![Pencarian payload SQL dalam lingkungan mock](screenshots/week12/04-sql-injection.png)
+
+Dalam integration test, SQL tetap mengandung placeholder $1. Payload hanya muncul dalam array nilai parameter. Respons halaman menampilkan nol produk sesuai hasil model mock. Pengujian login dengan payload yang sama juga menghasilkan HTTP 401 dan tidak membuka akses reservasi pemilik.
+
+**Batas pengamatan.** Nol produk dalam screenshot merupakan hasil model mock. Screenshot ini tidak membuktikan eksekusi pada mesin PostgreSQL. Bukti otomatis memastikan struktur query dan parameter dipisahkan.
+
+Demo rentan yang diperbaiki menggunakan tabel sementara week12_produk. Contohnya memakai pencocokan nama dengan tanda sama dengan agar payload wajib benar-benar membentuk kondisi '1'='1'. Pada penyambungan pola LIKE yang salah, teks '1'='1%' tidak selalu benar. Karena itu laporan ini tidak mengklaim query lama pasti mengembalikan semua produk.
+
+**Penilaian.** Query pencarian utama menggunakan parameterisasi. Perbandingan hasil aman dan rentan pada PostgreSQL nyata belum dapat diverifikasi dalam lingkungan pengerjaan ini.
+
+## 8. Cross-Site Scripting (XSS)
+
+Payload pengguna:
+
+```html
+<script>alert('XSS dari ' + document.cookie)</script>
+```
+
+Output Gemini mock juga memuat payload untuk menguji keamanan balasan:
+
+```html
+<img src=x onerror=alert(1)>
+```
+
+![Pesan pengguna dan balasan mock ditampilkan sebagai teks](screenshots/week12/05-xss-chat.png)
+
+Kode chat asli public/js/chat.js dijalankan di Chrome. Pesan pengguna dimasukkan melalui kolom chat dan dikirim. Tidak muncul dialog XSS. Tag script dan img tampil sebagai teks dalam percakapan. Respons API yang diputar ulang berasal dari pengujian Express dengan Gemini mock, bukan dari Gemini nyata.
+
+Mekanisme perlindungan yang diperiksa:
+
+- Pesan pengguna dipasang melalui textContent.
+- Balasan bot melewati escapeHtml sebelum pemformatan.
+- EJS memakai <%= %> untuk nilai pengguna.
+- Header HTTP memiliki script-src 'self', X-Content-Type-Options nosniff, dan X-Frame-Options DENY.
+- Cookie sesi aplikasi memakai HttpOnly dan SameSite Strict. Cookie HttpOnly tidak dapat dibaca oleh document.cookie. Cookie non-HttpOnly tetap memerlukan perlindungan dari XSS.
+
+**Batas pengamatan.** Halaman screenshot dibuka offline sehingga header CSP HTTP tidak berlaku di sana. Perlindungan DOM diuji di browser, sedangkan keberadaan header CSP dibuktikan melalui Supertest. Tidak ada cookie akun sungguhan yang digunakan atau dikirim ke server eksternal.
+
+**Penilaian.** Kedua payload yang diuji tidak dieksekusi pada chat. Ini bukan jaminan bahwa seluruh bentuk XSS sudah tercakup.
+
+## 9. Hasil pengujian otomatis
+
+Jalankan perintah secara terpisah pada PowerShell:
+
+```powershell
+npm test
+npm run test:coverage
+npm run week12:evidence
+```
+
+Hasil akhir adalah **98 test lulus, 0 gagal dalam 14 file**. Seluruh 23 template EJS berhasil dikompilasi. Coverage backend keseluruhan adalah Statements 83.16%, Branches 73.21%, Functions 79.67%, dan Lines 85.63%. Nilai ini mencakup seluruh test aplikasi, tidak hanya keamanan.
+
+Ringkasan akhir tersimpan dalam [hasil tes](evidence/week12-tests.json). File HTML hasil uji berada di evidence/week12/. Perintah week12:evidence merekam ulang hasil pengujian dan dapat memperbarui berkas HTML tersebut.
+
+Model database dan layanan Gemini dimock. Pengujian otomatis tidak membutuhkan kunci API atau koneksi ke database usaha.
+
+## 10. Pengujian langsung pada aplikasi utama
+
+Pengujian ulang berikut masih diperlukan untuk melengkapi bukti dari server yang terhubung PostgreSQL nyata.
+
+1. Jalankan npm run dev dengan PostgreSQL aktif, lalu login sebagai pemilik.
+2. Buka /demo/validasi-server-side. Gunakan tombol pengujian endpoint produk untuk mengirim empat request JSON tidak valid. Periksa status 400 dan jumlah katalog sebelum–sesudah.
+3. Buka /demo/sanitasi dan ulangi payload spasi serta tag HTML.
+4. Uji pencarian katalog dengan payload SQL wajib. Periksa hasil pada data yang memang tersedia.
+5. Uji payload XSS di /chat dan pastikan input serta balasan ditampilkan aman.
+6. Jika ingin membandingkan demo rentan, aktifkan ENABLE_VULN_DEMO=true hanya pada server lokal non-production. Demo memerlukan login dan sumber koneksi loopback. Uji /demo/escape-html dan /demo/sql-injection, lalu nonaktifkan kembali.
+
+![Kendala koneksi browser ke server dalam lingkungan pengerjaan](screenshots/week12/00-kendala-browser.png)
+
+Koneksi database lokal mengalami timeout, localhost:3000 menolak koneksi, dan server percobaan dari lingkungan pengerjaan tidak dapat dijangkau Chrome. Percobaan PostgreSQL sementara juga tidak berhasil diselesaikan. Karena itu hasil SQL nyata tidak diganti dengan angka rekaan.
+
+## 11. Kesimpulan
+
+Validasi diperketat dan celah konversi array menjadi angka ditutup. Pengujian yang dijalankan membuktikan penolakan input tidak valid, sanitasi teks, parameterisasi query pada batas model, dan escaping output di browser. Raw HTML terbukti berisiko menjalankan script dan kini diisolasi untuk demonstrasi.
+
+Screenshot asli dari browser sudah disertakan dengan penjelasan lingkungan uji. Pengujian database nyata, screenshot dari server utama, dan status push GitHub perlu diperiksa sebelum laporan dinyatakan lengkap untuk pengumpulan.
+
+## 12. Status commit dan pengumpulan
+
+Commit belum dapat dibuat dari lingkungan pengerjaan karena Git menolak pembuatan .git/index.lock dengan Permission denied. Akses GitHub melalui terminal juga gagal pada resolusi DNS. Tidak ada commit atau push baru yang dinyatakan berhasil.
+
+Pesan commit yang disiapkan adalah Week12(security): harden validation and isolate security demos with documented tests.
+
+Laporan dan bukti sudah tersimpan di folder proyek. Lengkapi verifikasi PostgreSQL nyata dan jalankan commit/push dari terminal pengguna sebelum mengumpulkan.

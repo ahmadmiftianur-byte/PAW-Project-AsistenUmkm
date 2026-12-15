@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SahabatUMKM | Demo HTML Escaping</title>
+  <link rel="stylesheet" href="../../../public/css/style.css">
+</head>
+<body><div style="background:#fff0b7;padding:12px;color:#533f00;font:14px system-ui;text-align:center"><strong>WEEK12 · BUKTI PENGUJIAN</strong> — Output EJS asli dari uji template. HTML mentah terisolasi dalam sandbox. Dibuka offline.</div>
+  <nav class="main-navbar" aria-label="Navigasi utama">
+  <div class="container">
+    <a href="/" class="navbar-brand"><span class="brand-dot"></span>SahabatUMKM</a>
+    <div class="navbar-links">
+      
+        <a href="/" class="nav-link " >Beranda</a>
+      
+        <a href="/#katalog" class="nav-link " >Menu</a>
+      
+        <a href="/chat" class="nav-link " >Tanya Asisten</a>
+      
+        <a href="/chat#bookingPanel" class="nav-link " >Reservasi</a>
+      
+      
+        <a href="/login" class="nav-link chat-nav-btn">Masuk Pemilik</a>
+      
+    </div>
+  </div>
+</nav>
+
+  <main class="container workspace">
+    <div class="section-eyebrow">Topik 3 · HTML Escaping (Mode Demo Lokal)</div>
+    <h1>Perbandingan Output EJS: <code>&lt;%= %&gt;</code> vs <code>&lt;%- %&gt;</code></h1>
+    <p>Bandingkan bagaimana browser merender teks yang di-escape secara otomatis oleh EJS dengan output HTML mentah.</p>
+
+    <nav class="demo-nav" aria-label="Navigasi Lab Keamanan">
+  <a href="/demo" class="">Hub</a>
+  <a href="/demo/validasi-server-side" class="">1. Validasi Server-Side</a>
+  <a href="/demo/sanitasi" class="">2. Sanitasi Input</a>
+  <a href="/demo/escape-html" class="active">3. HTML Escaping</a>
+  <a href="/demo/sql-injection" class="">4. SQL Injection</a>
+  <a href="/demo/xss" class="">5. XSS</a>
+</nav>
+
+
+    <section class="settings-card">
+      <div class="owner-links" style="margin-bottom:1rem;">
+        <button type="button" class="reset-chat" data-fill-target="escapeInput" data-fill-value="<b>apa gitu</b>">Payload: &lt;b&gt;apa gitu&lt;/b&gt;</button>
+        <button type="button" class="reset-chat" data-fill-target="escapeInput" data-fill-value="<img src=x onerror=alert(1)>">Payload: &lt;img src=x onerror=alert(1)&gt;</button>
+      </div>
+
+      <form method="get" action="/demo/escape-html">
+        <label>Payload Pengujian
+          <input id="escapeInput" name="input" value="&lt;b&gt;apa gitu&lt;/b&gt; &lt;img src=x onerror=alert(1)&gt;" placeholder="Masukkan teks atau tag HTML">
+        </label>
+        <button type="submit">Uji Output</button>
+      </form>
+
+      
+        <div class="demo-compare">
+          <div class="demo-box demo-box--safe">
+            <h3>AMAN — Auto-Escape (<code>&lt;%= input %&gt;</code>)</h3>
+            <div style="margin-top:.5rem; padding:.75rem; background:#f8fafc; border-radius:6px;">&lt;b&gt;apa gitu&lt;/b&gt; &lt;img src=x onerror=alert(1)&gt;</div>
+          </div>
+          <div class="demo-box demo-box--vuln">
+            <h3>RENTAN — Raw HTML (<code>&lt;%- input %&gt;</code>)</h3>
+            <iframe title="Output HTML mentah terisolasi" sandbox="allow-scripts allow-modals" src="data:text/html;charset=utf-8,%3C!doctype%20html%3E%0A%3Chtml%20lang%3D%22id%22%3E%3Cmeta%20charset%3D%22utf-8%22%3E%0A%3Cstyle%3Ebody%7Bfont-family%3Asystem-ui%3Bcolor%3A%237f1d1d%3Bpadding%3A12px%3Boverflow-wrap%3Aanywhere%7D%3C%2Fstyle%3E%0A%3Cbody%3E%3Cb%3Eapa%20gitu%3C%2Fb%3E%20%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E%3C%2Fbody%3E%3C%2Fhtml%3E%0A" style="width:100%;height:140px;border:1px solid #fca5a5"></iframe>
+            <p>Output mentah memakai &lt;%- input %&gt; di iframe sandbox. Tidak dapat membaca cookie atau halaman utama. Demo alert cukup memakai alert(1).</p>
+          </div>
+        </div>
+      
+    </section>
+  </main>
+  <script src="../../../public/js/demo.js" defer></script>
+</body>
+</html>

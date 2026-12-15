@@ -10,8 +10,8 @@
   <%- include('../partials/navbar') %>
   <main class="container workspace">
     <div class="section-eyebrow">Topik 4 · SQL Injection (Mode Demo Lokal)</div>
-    <h1>Pengujian SQL Injection pada Tabel Produk</h1>
-    <p>Membandingkan query berparameter (<code>$1</code>) pada PostgreSQL melawan penggabungan string SQL secara langsung.</p>
+    <h1>SQL Injection pada Data Uji Sementara</h1>
+    <p>Perbandingan PostgreSQL menggunakan tabel sementara berisi tiga produk dummy. Transaksi dibatalkan setelah percobaan. Pencarian katalog utama tetap memakai query berparameter.</p>
 
     <%- include('../partials/demo-nav') %>
 
@@ -32,8 +32,8 @@
         <div class="demo-compare">
           <div class="demo-box demo-box--safe">
             <h3>AMAN — Parameterized Query (<code>$1</code>)</h3>
-            <pre class="demo-code">SELECT ... FROM produk WHERE nama ILIKE $1 ...
-Parameter [$1]: <%= JSON.stringify('%' + query + '%') %></pre>
+            <pre class="demo-code">SELECT ... FROM week12_produk WHERE nama = $1
+Parameter [$1]: <%= JSON.stringify(query) %></pre>
             <p><strong>Jumlah hasil:</strong> <%= safeResults.length %> produk</p>
             <ul>
               <% safeResults.forEach(p => { %>

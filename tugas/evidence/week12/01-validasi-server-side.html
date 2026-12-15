@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SahabatUMKM | Demo Validasi Server-Side</title>
+  <link rel="stylesheet" href="../../../public/css/style.css">
+</head>
+<body><div style="background:#fff0b7;padding:12px;color:#533f00;font:14px system-ui;text-align:center"><strong>WEEK12 · BUKTI PENGUJIAN</strong> — Respons Express/Supertest dengan model database dan Gemini dimock. Dibuka offline.</div>
+  <nav class="main-navbar" aria-label="Navigasi utama">
+  <div class="container">
+    <a href="/" class="navbar-brand"><span class="brand-dot"></span>SahabatUMKM</a>
+    <div class="navbar-links">
+      
+        <a href="/" class="nav-link " >Katalog</a>
+      
+        <a href="/chat" class="nav-link " >Chat</a>
+      
+        <a href="/pemilik" class="nav-link " >Ruang Pemilik</a>
+      
+        <a href="/produk" class="nav-link " >Produk</a>
+      
+        <a href="/reservasi" class="nav-link " >Reservasi</a>
+      
+        <a href="/alat" class="nav-link " >Konten &amp; FAQ</a>
+      
+        <a href="/evaluasi" class="nav-link " >Evaluasi AI</a>
+      
+        <a href="/demo" class="nav-link " >Lab Keamanan</a>
+      
+        <a href="/pengaturan" class="nav-link " >Pengaturan</a>
+      
+      
+        <button class="nav-link exit" id="navLogout" type="button">Keluar</button>
+        <script src="../../../public/js/logout.js" defer></script>
+      
+    </div>
+  </div>
+</nav>
+
+  <main class="container workspace">
+    <div class="section-eyebrow">Topik 1 · Validasi Server-Side</div>
+    <h1>Validasi Input Server-Side</h1>
+    <p>Aturan validasi tetap berjalan di server meskipun validasi HTML frontend dilewati (centang opsi bypass di bawah atau kirim request langsung melalui curl/Postman).</p>
+
+    <nav class="demo-nav" aria-label="Navigasi Lab Keamanan">
+  <a href="/demo" class="">Hub</a>
+  <a href="/demo/validasi-server-side" class="active">1. Validasi Server-Side</a>
+  <a href="/demo/sanitasi" class="">2. Sanitasi Input</a>
+  <a href="/demo/escape-html" class="">3. HTML Escaping</a>
+  <a href="/demo/sql-injection" class="">4. SQL Injection</a>
+  <a href="/demo/xss" class="">5. XSS</a>
+</nav>
+
+
+    <section class="settings-card">
+      <label class="day" style="margin-bottom:1rem;">
+        <input type="checkbox" id="bypassHtmlValidation">
+        Lewati validasi HTML frontend (<code>novalidate</code>) untuk menguji pertahanan backend
+      </label>
+
+      <form id="validasiDemoForm" method="post" action="/demo/validasi-server-side">
+        <label>Nama Produk
+          <input name="nama" value="" required maxlength="150" placeholder="Contoh: Kopi Susu">
+        </label>
+        <label>Kategori
+          <select name="kategori" required>
+            <option value="">Pilih kategori</option>
+            
+              <option value="Makanan" >Makanan</option>
+            
+              <option value="Minuman" selected>Minuman</option>
+            
+              <option value="Camilan" >Camilan</option>
+            
+              <option value="Lainnya" >Lainnya</option>
+            
+          </select>
+        </label>
+        <label>Harga (Rp)
+          <input name="harga" type="number" min="1" max="9999999999.99" step="0.01" value="99999999999999" required placeholder="Contoh: 18000">
+        </label>
+        <label>Stok
+          <input name="stok" type="number" min="0" max="2147483647" step="1" value="999999999999" required placeholder="Contoh: 25">
+        </label>
+        <button type="submit">Kirim ke Server</button>
+      </form>
+
+      
+        <div class="demo-errors" role="alert">
+          <strong>Ditolak oleh Server (HTTP 400):</strong>
+          <ul>
+            
+              <li>Nama produk wajib berupa teks, maksimal 150 karakter.</li>
+            
+              <li>Harga harus berupa angka antara 1 dan 9.999.999.999,99 dengan maksimal dua angka desimal.</li>
+            
+              <li>Stok harus berupa bilangan bulat antara 0 dan 2.147.483.647.</li>
+            
+          </ul>
+        </div>
+      
+
+      
+    </section>
+    <section class="settings-card">
+      <h2>Uji endpoint produk yang sebenarnya</h2>
+      <p>Tombol ini mengirim empat data tidak valid langsung ke <code>POST /api/produk</code>, melewati validasi HTML. Jumlah katalog diperiksa sebelum dan sesudahnya.</p>
+      <button type="button" id="testInvalidApi">Jalankan 4 pengujian input tidak valid</button>
+      <p id="apiTestStatus" role="status"></p>
+      <div id="apiTestResults"></div>
+    </section>
+  </main>
+  <script src="../../../public/js/demo.js" defer></script>
+</body>
+</html>

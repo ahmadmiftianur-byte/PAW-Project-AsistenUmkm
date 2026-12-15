@@ -226,3 +226,21 @@ PENAMBAHAN AI PADA CHAT BOT:
 Sapaan, menu, harga produk, lokasi, jam buka, dan petunjuk reservasi dijawab menggunakan data PostgreSQL. Pertanyaan yang membutuhkan penyusunan jawaban diteruskan ke Gemini. Setiap model memiliki batas tunggu 15 detik, dengan maksimal dua model per pesan. Model yang mengalami kegagalan sementara diberi cooldown 30 detik, atau 60 detik untuk respons HTTP 429. Setelah itu model dapat dicoba kembali otomatis.
 
 Jika seluruh model gagal, chat mengembalikan bantuan terbatas dari data usaha. Permintaan deskripsi atau ide konten dapat menerima draf berbasis template yang diberi label. Draf ini perlu diedit sebelum digunakan. Respons menyertakan `source` dan `degraded` untuk membedakan pemulihan tersebut. Ketersediaan Gemini nyata dan hasil pengujian Vitest masih perlu diverifikasi pada lingkungan dengan akses jaringan.
+
+## Keamanan aplikasi Week 12
+
+Pencarian katalog menggunakan parameter query terpisah. Produk dan lab memakai validator yang sama di utils/validateProduct.js. Pesan chat ditampilkan dengan textContent dan escaping output. Header CSP diterapkan pada aplikasi HTTP.
+
+Laporan beserta batas pengujian tersedia di [tugas/week12-tugas.md](tugas/week12-tugas.md). Bukti otomatis dapat direkam ulang menggunakan:
+
+```powershell
+npm test
+npm run test:coverage
+npm run week12:evidence
+```
+
+Perintah terakhir menyimpan respons HTML dari Supertest dengan model database dan Gemini mock. Berkas tersebut dapat dibuka offline untuk memeriksa tampilan. Screenshot offline tidak membuktikan hasil pada PostgreSQL nyata.
+
+Lab ada di /demo dan memerlukan login pemilik. Demo raw HTML dan SQL rentan hanya aktif ketika ENABLE_VULN_DEMO=true, NODE_ENV bukan production, dan request berasal dari loopback. Raw HTML berada dalam iframe sandbox. Perbandingan SQL memakai tabel sementara dalam transaksi yang di-rollback. Nonaktifkan mode demo setelah praktikum.
+
+Untuk pengujian langsung, jalankan npm run dev dengan PostgreSQL aktif. Pada /demo/validasi-server-side terdapat tombol yang mengirim empat payload tidak valid ke endpoint produk dan memeriksa jumlah katalog sebelum–sesudah.

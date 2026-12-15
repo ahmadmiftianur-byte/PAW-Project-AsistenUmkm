@@ -35,8 +35,9 @@
           </div>
           <div class="demo-box demo-box--vuln">
             <h3>RENTAN — Tanpa Escape (<code>&lt;%- input %&gt;</code>)</h3>
-            <p style="font-size:.82rem; color:#991b1b;">Jika payload berisi <code>&lt;script&gt;</code>, browser mengeksekusinya di konteks origin aplikasi:</p>
-            <div style="margin-top:.5rem; padding:.75rem; background:#fef2f2; border-radius:6px;"><%- input %></div>
+            <p style="font-size:.82rem; color:#991b1b;">Jika payload berisi <code>&lt;script&gt;</code>, browser dapat mengeksekusinya di dalam sandbox terisolasi:</p>
+            <iframe title="Output HTML mentah terisolasi" sandbox="allow-scripts allow-modals" src="/demo/raw-frame?input=<%= encodeURIComponent(input) %>" style="width:100%;height:140px;border:1px solid #fca5a5"></iframe>
+            <p>Output mentah memakai &lt;%- input %&gt; di iframe sandbox. Tidak dapat membaca cookie atau halaman utama. Demo alert cukup memakai alert(1).</p>
           </div>
         </div>
       <% } %>

@@ -1,0 +1,105 @@
+
+
+
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SahabatUMKM | Beranda</title>
+  <meta name="description" content="SahabatUMKM — Platform AI Assistant untuk pelaku UMKM Indonesia">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="../../../public/css/style.css" rel="stylesheet">
+</head>
+<body><div style="background:#fff0b7;padding:12px;color:#533f00;font:14px system-ui;text-align:center"><strong>WEEK12 · BUKTI PENGUJIAN</strong> — Respons Express/Supertest dengan model database dan Gemini dimock. Dibuka offline.</div>
+  <nav class="main-navbar" aria-label="Navigasi utama">
+  <div class="container">
+    <a href="/" class="navbar-brand"><span class="brand-dot"></span>SahabatUMKM</a>
+    <div class="navbar-links">
+      
+        <a href="/" class="nav-link active" aria-current="page">Katalog</a>
+      
+        <a href="/chat" class="nav-link " >Chat</a>
+      
+        <a href="/pemilik" class="nav-link " >Ruang Pemilik</a>
+      
+        <a href="/produk" class="nav-link " >Produk</a>
+      
+        <a href="/reservasi" class="nav-link " >Reservasi</a>
+      
+        <a href="/alat" class="nav-link " >Konten &amp; FAQ</a>
+      
+        <a href="/evaluasi" class="nav-link " >Evaluasi AI</a>
+      
+        <a href="/demo" class="nav-link " >Lab Keamanan</a>
+      
+        <a href="/pengaturan" class="nav-link " >Pengaturan</a>
+      
+      
+        <button class="nav-link exit" id="navLogout" type="button">Keluar</button>
+        <script src="../../../public/js/logout.js" defer></script>
+      
+    </div>
+  </div>
+</nav>
+
+
+  <main class="main-content">
+    <div class="container">
+
+      
+
+      <section class="hero-section">
+        <div class="hero-eyebrow">Pratinjau katalog</div>
+        <h1 class="hero-title">Warung Uji</h1>
+        <p class="hero-desc">Makanan rumahan</p>
+        <p class="shop-detail"><strong>Jam buka</strong> &nbsp; Senin–Sabtu 08.00–17.00 WIB</p>
+        <p class="shop-detail"><strong>Alamat</strong> &nbsp; Bandung</p>
+        <div class="hero-actions">
+          <a href="/chat" class="hero-btn">Tanya asisten</a>
+          <a href="/chat#bookingPanel" class="hero-btn-ghost">Buat reservasi</a>
+        </div>
+      </section>
+
+      <section id="katalog">
+        <div class="section-header">
+          <div>
+            <div class="section-eyebrow">Katalog Produk</div>
+            <h2 class="section-title">Menu & Produk UMKM</h2>
+          </div>
+          <a href="/produk" class="btn-outline btn-sm">Kelola produk</a>
+        </div>
+
+        <form class="catalog-search" method="get" action="/#katalog">
+          <input class="form-input" type="search" name="q" value="&#39; OR &#39;1&#39;=&#39;1" maxlength="100" placeholder="Cari produk berdasarkan nama, kategori, atau deskripsi…" aria-label="Cari produk">
+          <button type="submit" class="btn-primary">Cari</button>
+          <a href="/#katalog" class="btn-ghost">Reset</a>
+        </form>
+        
+        <p class="search-summary">Hasil pencarian untuk: <strong>&#39; OR &#39;1&#39;=&#39;1</strong> (0 produk ditemukan)</p>
+        
+
+        
+        <div class="empty-state" style="background:var(--clr-surface); border:1px solid var(--clr-border); border-radius:var(--radius-2xl);">
+          <div class="empty-state-icon">🛍️</div>
+          <div class="empty-state-title">Produk tidak ditemukan</div>
+          <p style="font-size:.85rem;">Tidak ada produk yang cocok dengan kata kunci tersebut.</p>
+        </div>
+        
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+  <div class="container footer-bottom">
+    <span>© 2026 SahabatUMKM</span>
+    <a href="/chat">Tanya asisten</a>
+    <a href="/chat#bookingPanel">Buat reservasi</a>
+    <a href="/pemilik">Ruang pemilik</a>
+  </div>
+</footer>
+
+</body>
+</html>

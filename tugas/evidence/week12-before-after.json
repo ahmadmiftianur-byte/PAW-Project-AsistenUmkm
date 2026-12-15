@@ -1,0 +1,20 @@
+{
+  "baselineCommit": "3109100",
+  "kind": "controller dengan model mock",
+  "payload": {
+    "nama": "Kopi Uji",
+    "kategori": "Minuman",
+    "harga": [
+      18000
+    ],
+    "stok": 1
+  },
+  "before": {
+    "status": 201,
+    "modelCreateCalls": 1
+  },
+  "after": {
+    "status": 400,
+    "modelCreateCalls": 0
+  }
+}

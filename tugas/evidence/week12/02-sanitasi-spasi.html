@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SahabatUMKM | Demo Sanitasi Input</title>
+  <link rel="stylesheet" href="../../../public/css/style.css">
+</head>
+<body><div style="background:#fff0b7;padding:12px;color:#533f00;font:14px system-ui;text-align:center"><strong>WEEK12 · BUKTI PENGUJIAN</strong> — Respons Express/Supertest dengan model database dan Gemini dimock. Dibuka offline.</div>
+  <nav class="main-navbar" aria-label="Navigasi utama">
+  <div class="container">
+    <a href="/" class="navbar-brand"><span class="brand-dot"></span>SahabatUMKM</a>
+    <div class="navbar-links">
+      
+        <a href="/" class="nav-link " >Katalog</a>
+      
+        <a href="/chat" class="nav-link " >Chat</a>
+      
+        <a href="/pemilik" class="nav-link " >Ruang Pemilik</a>
+      
+        <a href="/produk" class="nav-link " >Produk</a>
+      
+        <a href="/reservasi" class="nav-link " >Reservasi</a>
+      
+        <a href="/alat" class="nav-link " >Konten &amp; FAQ</a>
+      
+        <a href="/evaluasi" class="nav-link " >Evaluasi AI</a>
+      
+        <a href="/demo" class="nav-link " >Lab Keamanan</a>
+      
+        <a href="/pengaturan" class="nav-link " >Pengaturan</a>
+      
+      
+        <button class="nav-link exit" id="navLogout" type="button">Keluar</button>
+        <script src="../../../public/js/logout.js" defer></script>
+      
+    </div>
+  </div>
+</nav>
+
+  <main class="container workspace">
+    <div class="section-eyebrow">Topik 2 · Sanitasi Input</div>
+    <h1>Sanitasi Input (Sebelum vs Sesudah)</h1>
+    <p>Input yang valid tetap dibersihkan di server (hapus spasi depan/belakang, normalisasi spasi berlebih, serta escaping karakter HTML).</p>
+
+    <nav class="demo-nav" aria-label="Navigasi Lab Keamanan">
+  <a href="/demo" class="">Hub</a>
+  <a href="/demo/validasi-server-side" class="">1. Validasi Server-Side</a>
+  <a href="/demo/sanitasi" class="active">2. Sanitasi Input</a>
+  <a href="/demo/escape-html" class="">3. HTML Escaping</a>
+  <a href="/demo/sql-injection" class="">4. SQL Injection</a>
+  <a href="/demo/xss" class="">5. XSS</a>
+</nav>
+
+
+    <section class="settings-card">
+      <div class="owner-links" style="margin-bottom:1rem;">
+        <button type="button" class="reset-chat" data-fill-target="teksSanitasi" data-fill-value="   Rizki Ramadan   ">Contoh Spasi: "  Rizki Ramadan  "</button>
+        <button type="button" class="reset-chat" data-fill-target="teksSanitasi" data-fill-value="<b>tes</b>">Contoh HTML: &lt;b&gt;tes&lt;/b&gt;</button>
+      </div>
+
+      <form method="post" action="/demo/sanitasi">
+        <label>Teks Input
+          <input id="teksSanitasi" name="teks" value="   Rizki Ramadan   " placeholder="Ketik teks dengan spasi berlebih atau tag HTML">
+        </label>
+        <label>Email Kontak (opsional)
+          <input name="email_input" value="" placeholder="Contoh: Budi.Santoso+promo@GMAIL.com">
+        </label>
+        <button type="submit">Proses Sanitasi</button>
+      </form>
+
+      
+        <div class="demo-compare">
+          <div class="demo-box demo-box--vuln">
+            <h3>Sebelum Sanitasi (Raw)</h3>
+            <p><strong>Teks:</strong> <code>&#34;   Rizki Ramadan   &#34;</code> (19 karakter)</p>
+            
+          </div>
+          <div class="demo-box demo-box--safe">
+            <h3>Sesudah Sanitasi (Server)</h3>
+            <p><strong>Trim &amp; Normalisasi Spasi:</strong> <code>&#34;Rizki Ramadan&#34;</code> (13 karakter)</p>
+            <p><strong>HTML Entity Escaped:</strong> <code>Rizki Ramadan</code></p>
+            
+          </div>
+        </div>
+      
+    </section>
+  </main>
+  <script src="../../../public/js/demo.js" defer></script>
+</body>
+</html>

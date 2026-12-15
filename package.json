@@ -13,7 +13,8 @@
     "test:integration": "vitest run tests/integration",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
-    "test:database": "vitest run tests/database --config vitest.database.config.mjs"
+    "test:database": "vitest run tests/database --config vitest.database.config.mjs",
+    "week12:evidence": "node scripts/capture-week12.js"
   },
   "keywords": [
     "umkm",

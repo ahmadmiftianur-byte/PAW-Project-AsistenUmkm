@@ -1,5 +1,6 @@
 async function api(url, method = 'GET', body) {
-  const response = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const payload = ['GET','HEAD'].includes(method) ? undefined : JSON.stringify(body ?? {});
+  const response = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: payload });
   const data = await response.json();
   if (!response.ok) {
     const detail = Array.isArray(data.errors) && data.errors.length ? data.errors.join(' ') : '';

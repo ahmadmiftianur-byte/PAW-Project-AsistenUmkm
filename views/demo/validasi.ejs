@@ -60,6 +60,13 @@
         </div>
       <% } %>
     </section>
+    <section class="settings-card">
+      <h2>Uji endpoint produk yang sebenarnya</h2>
+      <p>Tombol ini mengirim empat data tidak valid langsung ke <code>POST /api/produk</code>, melewati validasi HTML. Jumlah katalog diperiksa sebelum dan sesudahnya.</p>
+      <button type="button" id="testInvalidApi">Jalankan 4 pengujian input tidak valid</button>
+      <p id="apiTestStatus" role="status"></p>
+      <div id="apiTestResults"></div>
+    </section>
   </main>
   <script src="/js/demo.js" defer></script>
 </body>
