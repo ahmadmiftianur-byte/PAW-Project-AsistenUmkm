@@ -2,6 +2,15 @@
 
 Platform katalog UMKM, reservasi slot layanan, kotak masuk eskalasi pelanggan, serta asisten AI berbasis Google Gemini (Express.js + EJS + PostgreSQL).
 
+## Pengujian Week 12
+Validasi Input Server-Side:
+<img width="1910" height="952" alt="image" src="https://github.com/user-attachments/assets/e182e852-a2ab-40af-9ae5-45a52e578cc2" />
+
+Sanitasi Input:
+<img width="1142" height="560" alt="image" src="https://github.com/user-attachments/assets/485e8336-a83f-496d-82a8-d4e6225b1525" />
+
+
+
 ## Pengujian Week 11 (Vitest & Supertest)
 
 ```powershell
