@@ -1,0 +1,456 @@
+{
+  "date": "2026-12-15",
+  "environment": "Vitest/Supertest; database dan Gemini mock",
+  "passed": 110,
+  "failed": 0,
+  "files": 17,
+  "coverage": {
+    "statements": 83.35,
+    "branches": 74.84,
+    "functions": 80,
+    "lines": 85.79
+  },
+  "tests": [
+    {
+      "name": "API produk melalui route, controller dan model GET produk mengambil hasil model melalui query database",
+      "status": "passed"
+    },
+    {
+      "name": "API produk melalui route, controller dan model GET produk tidak ditemukan dan ID salah",
+      "status": "passed"
+    },
+    {
+      "name": "API produk melalui route, controller dan model melindungi perubahan produk dan data pelanggan",
+      "status": "passed"
+    },
+    {
+      "name": "API produk melalui route, controller dan model pemilik menjalankan create, update, delete dan logout",
+      "status": "passed"
+    },
+    {
+      "name": "API produk melalui route, controller dan model menolak input dan mengembalikan 404 saat update/delete hilang",
+      "status": "passed"
+    },
+    {
+      "name": "API produk melalui route, controller dan model menghasilkan JSON 500 ketika database gagal",
+      "status": "passed"
+    },
+    {
+      "name": "chat AI middleware menolak pesan sebelum query atau AI",
+      "status": "passed"
+    },
+    {
+      "name": "chat AI mengambil konteks dan mempertahankan riwayat dalam session",
+      "status": "passed"
+    },
+    {
+      "name": "chat AI menjawab sapaan tanpa memanggil Gemini dan menyimpan riwayat",
+      "status": "passed"
+    },
+    {
+      "name": "chat AI menangani data usaha kosong dan gangguan AI",
+      "status": "passed"
+    },
+    {
+      "name": "reservasi dan pesan pelanggan menyimpan pemesanan melalui model dan mengembalikan ringkasan",
+      "status": "passed"
+    },
+    {
+      "name": "reservasi dan pesan pelanggan menolak input kosong dan slot terpakai",
+      "status": "passed"
+    },
+    {
+      "name": "reservasi dan pesan pelanggan memproses status reservasi untuk pemilik",
+      "status": "passed"
+    },
+    {
+      "name": "reservasi dan pesan pelanggan menyimpan eskalasi dan menampilkan notifikasi pada pemilik",
+      "status": "passed"
+    },
+    {
+      "name": "reservasi dan pesan pelanggan menyimpan jadwal dan FAQ yang valid",
+      "status": "passed"
+    },
+    {
+      "name": "membedakan navigasi tamu dan pemilik serta melindungi halaman dan API evaluasi",
+      "status": "passed"
+    },
+    {
+      "name": "menguji dua gangguan tanpa token dan tetap dapat memakai chat setelahnya",
+      "status": "passed"
+    },
+    {
+      "name": "memisahkan evaluasi, riwayat chat dan metadata Gemini",
+      "status": "passed"
+    },
+    {
+      "name": "model tidak valid ditolak sebelum query dan tidak memengaruhi chat publik",
+      "status": "passed"
+    },
+    {
+      "name": "menolak upaya mengubah instruksi dan permintaan kredensial sebelum akses database",
+      "status": "passed"
+    },
+    {
+      "name": "merekam respons nyata Express untuk validasi, sanitasi, pencarian, dan output chat",
+      "status": "passed"
+    },
+    {
+      "name": "membandingkan auto-escape EJS dengan template raw di sandbox",
+      "status": "passed"
+    },
+    {
+      "name": "Keamanan aplikasi Week 12 mengirimkan header keamanan termasuk CSP pada halaman aplikasi",
+      "status": "passed"
+    },
+    {
+      "name": "Keamanan aplikasi Week 12 menolak angka sangat besar, tipe salah, dan input kosong di server-side",
+      "status": "passed"
+    },
+    {
+      "name": "Keamanan aplikasi Week 12 membersihkan input pada fitur produk tanpa menyimpan HTML entities ganda",
+      "status": "passed"
+    },
+    {
+      "name": "Keamanan aplikasi Week 12 payload login tidak dapat mengubah SQL dan membuka akses pemilik",
+      "status": "passed"
+    },
+    {
+      "name": "Keamanan aplikasi Week 12 memperlakukan payload SQL injection sebagai parameter literal pada pencarian",
+      "status": "passed"
+    },
+    {
+      "name": "Keamanan aplikasi Week 12 menyediakan lab keamanan /demo untuk pemilik dengan demo rentan nonaktif default",
+      "status": "passed"
+    },
+    {
+      "name": "pemilik membuat deskripsi dan tiga ide konten, serta menangani hasil AI tidak sesuai",
+      "status": "passed"
+    },
+    {
+      "name": "menolak password salah dan menjaga informasi pelanggan dari akses publik",
+      "status": "passed"
+    },
+    {
+      "name": "menghasilkan JSON untuk endpoint yang tidak ditemukan",
+      "status": "passed"
+    },
+    {
+      "name": "menyimpan produk valid dengan data yang dibersihkan",
+      "status": "passed"
+    },
+    {
+      "name": "menolak produk tidak valid {\"harga\":-1}",
+      "status": "passed"
+    },
+    {
+      "name": "menolak produk tidak valid {\"harga\":\"\"}",
+      "status": "passed"
+    },
+    {
+      "name": "menolak produk tidak valid {\"nama\":\"\"}",
+      "status": "passed"
+    },
+    {
+      "name": "menolak produk tidak valid {\"stok\":1.5}",
+      "status": "passed"
+    },
+    {
+      "name": "menolak produk tidak valid {\"stok\":null}",
+      "status": "passed"
+    },
+    {
+      "name": "menolak produk tidak valid {\"kategori\":\"\"}",
+      "status": "passed"
+    },
+    {
+      "name": "menolak ID 0",
+      "status": "passed"
+    },
+    {
+      "name": "menolak ID -1",
+      "status": "passed"
+    },
+    {
+      "name": "menolak ID abc",
+      "status": "passed"
+    },
+    {
+      "name": "menolak ID 1.2",
+      "status": "passed"
+    },
+    {
+      "name": "mengembalikan 404 untuk produk hilang",
+      "status": "passed"
+    },
+    {
+      "name": "password diverifikasi dan setiap hash memakai salt berbeda",
+      "status": "passed"
+    },
+    {
+      "name": "slot reservasi membentuk slot sesuai durasi, hari, dan jam",
+      "status": "passed"
+    },
+    {
+      "name": "slot reservasi menolak waktu lampau dalam zona WIB",
+      "status": "passed"
+    },
+    {
+      "name": "slot reservasi menghapus slot terpakai dari alternatif",
+      "status": "passed"
+    },
+    {
+      "name": "slot reservasi menolak data kosong sebelum menyentuh database",
+      "status": "passed"
+    },
+    {
+      "name": "slot reservasi menyimpan reservasi valid",
+      "status": "passed"
+    },
+    {
+      "name": "slot reservasi mengubah pelanggaran unique menjadi konflik dan alternatif",
+      "status": "passed"
+    },
+    {
+      "name": "slot reservasi menolak jam yang tidak sesuai slot",
+      "status": "passed"
+    },
+    {
+      "name": "slot reservasi meneruskan kegagalan database selain benturan slot",
+      "status": "passed"
+    },
+    {
+      "name": "diagnosis hanya mengirim API key sebagai header dan menyaring model generateContent",
+      "status": "passed"
+    },
+    {
+      "name": "diagnosis membedakan kunci kosong dan kuota provider",
+      "status": "passed"
+    },
+    {
+      "name": "mempertahankan metadata token pada keluaran yang terpotong",
+      "status": "passed"
+    },
+    {
+      "name": "model yang dipilih untuk evaluasi tidak berganti otomatis dan tetap mengirim prompt usaha",
+      "status": "passed"
+    },
+    {
+      "name": "median dan rata-rata tidak menggabungkan model atau katalog yang berubah",
+      "status": "passed"
+    },
+    {
+      "name": "laporan tidak menjadikan waktu error sebagai median keberhasilan",
+      "status": "passed"
+    },
+    {
+      "name": "mengirim profil, FAQ, harga, gaya bahasa dan riwayat ke Gemini",
+      "status": "passed"
+    },
+    {
+      "name": "menangani respons kosong",
+      "status": "passed"
+    },
+    {
+      "name": "meneruskan gangguan API",
+      "status": "passed"
+    },
+    {
+      "name": "berpindah ke model cadangan saat model utama membalas 503",
+      "status": "passed"
+    },
+    {
+      "name": "mengatur batas tunggu Gemini selama 15 detik",
+      "status": "passed"
+    },
+    {
+      "name": "menjawab pertanyaan data tanpa AI: halo",
+      "status": "passed"
+    },
+    {
+      "name": "menjawab pertanyaan data tanpa AI: menunya apa?",
+      "status": "passed"
+    },
+    {
+      "name": "menjawab pertanyaan data tanpa AI: alamatnya di mana?",
+      "status": "passed"
+    },
+    {
+      "name": "menjawab pertanyaan data tanpa AI: jam buka?",
+      "status": "passed"
+    },
+    {
+      "name": "menjawab pertanyaan data tanpa AI: harga Kopi Susu berapa?",
+      "status": "passed"
+    },
+    {
+      "name": "menjawab pertanyaan data tanpa AI: saya ingin reservasi",
+      "status": "passed"
+    },
+    {
+      "name": "menggunakan produk dari pesan sebelumnya untuk pertanyaan harga lanjutan",
+      "status": "passed"
+    },
+    {
+      "name": "meneruskan permintaan analisis ke Gemini",
+      "status": "passed"
+    },
+    {
+      "name": "memberi label template pada tiga ide cadangan",
+      "status": "passed"
+    },
+    {
+      "name": "memetakan HTTP 429 tanpa membocorkan pesan provider",
+      "status": "passed"
+    },
+    {
+      "name": "memetakan HTTP 403 tanpa membocorkan pesan provider",
+      "status": "passed"
+    },
+    {
+      "name": "memetakan HTTP 404 tanpa membocorkan pesan provider",
+      "status": "passed"
+    },
+    {
+      "name": "memetakan HTTP 503 tanpa membocorkan pesan provider",
+      "status": "passed"
+    },
+    {
+      "name": "memetakan HTTP 504 tanpa membocorkan pesan provider",
+      "status": "passed"
+    },
+    {
+      "name": "menjaga total provider dan membedakan nol dari data yang tidak tersedia",
+      "status": "passed"
+    },
+    {
+      "name": "simulasi terpisah dari permintaan nyata dan tidak mengubah konfigurasi global",
+      "status": "passed"
+    },
+    {
+      "name": "menghitung dua produk dari riwayat dan harga terbaru",
+      "status": "passed"
+    },
+    {
+      "name": "meminta klarifikasi ketika harga tidak memiliki rujukan",
+      "status": "passed"
+    },
+    {
+      "name": "menghitung median numerik hanya untuk lima jawaban nyata dengan prompt sama",
+      "status": "passed"
+    },
+    {
+      "name": "ekspor mempertahankan skor nol dan mengamankan HTML jawaban",
+      "status": "passed"
+    },
+    {
+      "name": "demo tidak dapat diaktifkan pada produksi atau diakses dari jaringan luar",
+      "status": "passed"
+    },
+    {
+      "name": "batas numerik database diterima dengan format yang sesuai",
+      "status": "passed"
+    },
+    {
+      "name": "demo SQL memakai tabel sementara dan selalu rollback, termasuk saat gagal",
+      "status": "passed"
+    },
+    {
+      "name": "frame mentah terisolasi dari origin, cookie dan koneksi jaringan",
+      "status": "passed"
+    },
+    {
+      "name": "sanitasi input menghapus spasi depan dan belakang serta kontrol karakter tanpa mengubah isi valid",
+      "status": "passed"
+    },
+    {
+      "name": "sanitasi input mengubah simbol HTML berbahaya menjadi entity aman",
+      "status": "passed"
+    },
+    {
+      "name": "sanitasi input menormalisasi alamat email Gmail dengan alias dan huruf kapital",
+      "status": "passed"
+    },
+    {
+      "name": "validasi input chat menolak input tidak valid 0",
+      "status": "passed"
+    },
+    {
+      "name": "validasi input chat menolak input tidak valid 1",
+      "status": "passed"
+    },
+    {
+      "name": "validasi input chat menolak input tidak valid 2",
+      "status": "passed"
+    },
+    {
+      "name": "validasi input chat menolak input tidak valid 3",
+      "status": "passed"
+    },
+    {
+      "name": "validasi input chat menolak input tidak valid 4",
+      "status": "passed"
+    },
+    {
+      "name": "validasi input chat menolak input tidak valid 5",
+      "status": "passed"
+    },
+    {
+      "name": "validasi input chat menolak input tidak valid 6",
+      "status": "passed"
+    },
+    {
+      "name": "validasi input chat menolak input tidak valid 7",
+      "status": "passed"
+    },
+    {
+      "name": "validasi input chat meneruskan input valid 0",
+      "status": "passed"
+    },
+    {
+      "name": "validasi input chat meneruskan input valid 1",
+      "status": "passed"
+    },
+    {
+      "name": "format rupiah dan akses pemilik memformat harga dan nilai kosong",
+      "status": "passed"
+    },
+    {
+      "name": "format rupiah dan akses pemilik menolak API tanpa login",
+      "status": "passed"
+    },
+    {
+      "name": "format rupiah dan akses pemilik mengalihkan halaman ke login",
+      "status": "passed"
+    },
+    {
+      "name": "format rupiah dan akses pemilik meneruskan pemilik",
+      "status": "passed"
+    },
+    {
+      "name": "format rupiah dan akses pemilik menolak perubahan melalui form lintas situs",
+      "status": "passed"
+    },
+    {
+      "name": "mengembalikan username aktual dan password baru yang cocok dengan hash tanpa mengubah username lama",
+      "status": "passed"
+    },
+    {
+      "name": "tidak mengaku berhasil saat database gagal",
+      "status": "passed"
+    },
+    {
+      "name": "mengganti hanya hash password akun yang ada dan tidak mencetak password",
+      "status": "passed"
+    },
+    {
+      "name": "tidak mengubah password saat dibatalkan",
+      "status": "passed"
+    },
+    {
+      "name": "tidak menulis password yang konfirmasinya berbeda",
+      "status": "passed"
+    }
+  ],
+  "command": "npm run test:coverage"
+}

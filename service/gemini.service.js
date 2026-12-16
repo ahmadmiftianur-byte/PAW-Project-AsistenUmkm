@@ -83,42 +83,52 @@ function usage(meta = {}) {
   return { input: count(meta.promptTokenCount), output: count(meta.candidatesTokenCount), total: count(meta.totalTokenCount) };
 }
 
-async function generate(message, usaha, products, history = [], simulation = '') {
+async function generate(message, usaha, products, history = [], simulation = '', requestedModel = '') {
   const instruction = buildSystemInstruction(usaha, products);
   const contents = history.slice(-12).map(({ role, text }) => ({ role, parts: [{ text }] }));
   contents.push({ role: 'user', parts: [{ text: message }] });
-  const request = { contents, generationConfig: { maxOutputTokens: 700, temperature: 0.3 } };
-  const models = [...new Set([process.env.GEMINI_MODEL || 'gemini-3.8-flash',
+  const request = { contents, generationConfig: { maxOutputTokens: 2048, temperature: 0.3 } };
+  const models = requestedModel ? [requestedModel] : [...new Set([process.env.GEMINI_MODEL || 'gemini-3.8-flash',
     process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.6-flash'])];
+  const attempts = [];
   let failure;
   for (const name of models) {
     const pause = cooldowns.get(name);
     if (!simulation && pause?.until > Date.now()) {
       failure = Object.assign(new Error(pause.message), { code: pause.code });
+      attempts.push({model:name,code:pause.code,called:false,ms:0});
       continue;
     }
+    const started=performance.now();
     try {
       // Evaluations inject only this request's failure. No changes to .env or live cooldowns.
       if (simulation === 'quota') throw Object.assign(new Error('RESOURCE_EXHAUSTED'), { status: 429 });
       const client = simulation === 'missing' ? gemini.getModelForName(instruction, name, '') :
         gemini.getModelForName(instruction, name);
       const { response } = await client.generateContent(request);
-      if (response.promptFeedback?.blockReason || (response.candidates?.[0]?.finishReason &&
-          response.candidates[0].finishReason !== 'STOP')) {
-        throw Object.assign(new Error('Respons tidak lengkap'), { code: 'EMPTY' });
+      const finish = response.candidates?.[0]?.finishReason;
+      if (response.promptFeedback?.blockReason || (finish && finish !== 'STOP')) {
+        throw Object.assign(new Error('Respons tidak lengkap'), {
+          code:finish==='MAX_TOKENS'?'TRUNCATED':'EMPTY',tokens:usage(response.usageMetadata),model:name
+        });
       }
       const reply = response.text()?.trim();
       if (!reply) throw Object.assign(new Error('Respons AI kosong'), { code: 'EMPTY' });
       cooldowns.delete(name);
-      return { reply, source: 'gemini', model: name, tokens: usage(response.usageMetadata || {}) };
+      attempts.push({model:name,called:true,ms:Math.round(performance.now()-started),code:'OK'});
+      return { reply, source: 'gemini', model: name, tokens: usage(response.usageMetadata || {}),attempts,
+        settings:request.generationConfig };
     } catch (error) {
       const info = classify(error);
+      attempts.push({model:name,called:!simulation,ms:Math.round(performance.now()-started),code:info.code});
+      error.attempts=attempts;
       if (simulation || !['BUSY','MODEL','TIMEOUT','NETWORK','QUOTA'].includes(info.code)) throw error;
       const wait = { MODEL: 300000, QUOTA: 60000 }[info.code] || 30000;
       cooldowns.set(name, { ...info, until: Date.now() + wait });
       failure = error;
     }
   }
+  if (failure) failure.attempts=attempts;
   throw failure;
 }
 

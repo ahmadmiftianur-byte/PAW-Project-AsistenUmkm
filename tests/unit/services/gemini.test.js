@@ -10,7 +10,7 @@ it('mengirim profil, FAQ, harga, gaya bahasa dan riwayat ke Gemini', async () =>
   const instruction = model.mock.calls[0][0];
   for (const value of ['Warung Uji', '18.000', 'Parkir tersedia', 'ramah']) expect(instruction).toContain(value);
   expect(generateContent.mock.calls[0][0].contents).toHaveLength(3);
-  expect(generateContent.mock.calls[0][0].generationConfig.maxOutputTokens).toBe(700);
+  expect(generateContent.mock.calls[0][0].generationConfig.maxOutputTokens).toBe(2048);
 });
 it('menangani respons kosong', async () => {
   vi.spyOn(config, 'getModelForName').mockReturnValue({ generateContent: async () => ({ response: { text: () => '' } }) });

@@ -26,6 +26,7 @@ it('membedakan navigasi tamu dan pemilik serta melindungi halaman dan API evalua
   await request(app).get('/login').expect(200);
   await request(app).get('/evaluasi').expect(302).expect('Location','/login');
   await request(app).post('/api/evaluasi').send({message:'Tes'}).expect(401);
+  await request(app).get('/api/evaluasi/status').expect(401);
   const owner=await login();
   const page=await owner.get('/evaluasi').expect(200);
   expect(page.text).toContain('Evaluasi Gemini');
@@ -49,10 +50,20 @@ it('memisahkan evaluasi, riwayat chat dan metadata Gemini',async()=>{
   await agent.post('/api/chat').send({message:'Halo'}).expect(200);
   const result=await agent.post('/api/evaluasi').send({message:'Menu?'}).expect(200);
   expect(result.body.data).toMatchObject({source:'gemini',tokens:{input:null,output:null,total:45}});
+  expect(result.body.data.context.profile.nama).toBe(usaha.nama);
+  expect(result.body.data.context.digest).toMatch(/^[a-f0-9]{64}$/);
+  expect(result.body.data.context.products[0].harga).toBe(produk.harga);
   expect(generateContent.mock.calls[0][0].contents).toHaveLength(1);
   await agent.post('/api/chat/reset').send({}).expect(200);
   await agent.post('/api/chat').send({message:'Bandingkan menu'}).expect(200);
   expect(generateContent.mock.calls[1][0].contents).toHaveLength(1);
+});
+it('model tidak valid ditolak sebelum query dan tidak memengaruhi chat publik',async()=>{
+  const agent=await login();
+  const query=vi.spyOn(db,'query');
+  query.mockClear();
+  await agent.post('/api/evaluasi').send({message:'Tes',model:'../rahasia'}).expect(400);
+  expect(query).not.toHaveBeenCalled();
 });
 it('menolak upaya mengubah instruksi dan permintaan kredensial sebelum akses database',async()=>{
   const query=vi.spyOn(db,'query');

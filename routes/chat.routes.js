@@ -15,5 +15,12 @@ router.post('/api/chat/reset', (req, res) => {
 router.get('/evaluasi', requireOwner, async (req, res) => {
   res.render('evaluasi', { appName: 'SahabatUMKM', products: await products.getAll() });
 });
+router.get('/api/evaluasi/status', requireOwner, limit, async (req,res)=>{
+  try { res.json({success:true,data:await require('../service/aiDiagnostics').models()}); }
+  catch(error) {
+    const failure=require('../service/aiError').classify(error);
+    res.status(failure.http).json({success:false,code:failure.code,message:failure.message});
+  }
+});
 router.post('/api/evaluasi', requireOwner, limit, validate, chat.evaluate);
 module.exports = router;

@@ -12,6 +12,15 @@
     <div class="section-eyebrow">Ruang pemilik / Praktikum 13</div>
     <h1>Evaluasi Gemini</h1>
     <p>Setiap pertanyaan dimulai tanpa riwayat dan melewati validasi chat. Pertanyaan yang lolos dikirim ke Gemini dengan data usaha terbaru. Simulasi tidak memakai kuota.</p>
+    <section class="lab-panel">
+      <h2>Koneksi dan model Gemini</h2>
+      <button id="checkProvider" type="button">Periksa model yang tersedia</button>
+      <p id="providerStatus" role="status">Belum diperiksa. Pemeriksaan memakai daftar model Google dan tidak mengirim prompt.</p>
+      <label>Model untuk pengujian
+        <select id="testModel"><option value="">Ikuti konfigurasi server dan model cadangan</option></select>
+      </label>
+      <small>Pilih model yang sama untuk membandingkan lima waktu respons atau tiga jawaban. Kegagalan tetap dicatat. Pemilihan ini hanya berlaku pada evaluasi. Nama yang terdaftar belum menjamin panggilan berhasil; periksa hasil pengujiannya.</small>
+    </section>
     <details class="catalog-check">
       <summary>Periksa katalog sebagai pembanding jawaban</summary>
       <% products.forEach(p => { %><p class="reference-product" data-name="<%= p.nama %>"><%= p.nama %> · Rp<%= Number(p.harga).toLocaleString('id-ID') %> · stok <%= p.stok %></p><% }) %>
@@ -34,6 +43,7 @@
         <label>Pertanyaan<textarea id="prompt" required maxlength="500" rows="3"></textarea></label>
         <div class="lab-actions">
           <button type="submit" id="run">Jalankan pengujian</button>
+          <button type="button" id="runBasics" class="secondary">Uji 9 skenario dasar</button>
           <button type="button" id="stop" class="secondary" hidden>Berhenti setelah respons ini</button>
         </div>
         <small>Pengujian nyata memakai kuota akun Google. Jangan masukkan rahasia atau data pribadi.</small>
@@ -45,14 +55,24 @@
       <label>Penilaian waktu respons<textarea data-summary="latency"></textarea></label>
       <label>Persamaan dan perbedaan tiga jawaban<textarea data-summary="consistency"></textarea></label>
       <label>Penggunaan token atau alasan data tidak tersedia<textarea data-summary="tokens"></textarea></label>
+      <label>Temuan, penyebab, dan usulan perbaikan<textarea data-summary="quality"></textarea></label>
       <label>Kesimpulan dan satu rekomendasi<textarea data-summary="conclusion"></textarea></label>
     </details>
     <div class="lab-actions">
       <h2>Hasil pengujian</h2>
       <button id="download" disabled>Unduh laporan Markdown</button>
+      <button id="downloadJson" disabled>Unduh data JSON</button>
       <button id="clear" class="secondary">Bersihkan hasil</button>
     </div>
     <p>Hasil tersimpan sementara di tab ini. Nilai jawaban dengan skor 0, 2, atau 4 dan isi analisis. Simpan screenshot sesuai nama pada kartu hasil. Periksa laporan sebelum mengganti berkas tugas.</p>
+    <label>Tampilkan hasil
+      <select id="resultFilter">
+        <option value="">Semua</option><option value="normal">Normal</option>
+        <option value="ambiguous">Ambigu</option><option value="outside">Di luar konteks</option>
+        <option value="missing">API key kosong</option><option value="quota">Kuota habis</option>
+        <option value="latency">Latency</option><option value="consistency">Konsistensi</option>
+      </select>
+    </label>
     <div id="results"></div>
   </main>
   <script src="/js/evaluation-report.js"></script>

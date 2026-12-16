@@ -1,5 +1,5 @@
 const byId = id => document.getElementById(id);
-const { labels, median, groups, filename, report } = window.evaluationReport;
+const { labels, median, mean, groups, filename, report } = window.evaluationReport;
 const product = document.querySelector('.reference-product')?.dataset.name || 'produk pertama';
 const standard = 'Jelaskan ' + product + ' dalam tiga baris dengan urutan nama, harga, dan stok. Gunakan data katalog.';
 const prompts = {
@@ -9,17 +9,20 @@ const prompts = {
   missing: [standard], quota: [standard], latency: [standard], consistency: [standard]
 };
 const storageKey = 'week13-evaluation';
-let rows = JSON.parse(sessionStorage.getItem(storageKey) || '[]');
-let summary = JSON.parse(sessionStorage.getItem(storageKey+'-summary') || '{}');
+function stored(key,fallback) { try { return JSON.parse(sessionStorage.getItem(key)) || fallback; } catch { return fallback; } }
+let rows = stored(storageKey,[]);
+if (!Array.isArray(rows)) rows=[];
+let summary = stored(storageKey+'-summary',{});
 const notes = document.querySelectorAll('[data-summary]');
 notes.forEach(field => {
   field.value = summary[field.dataset.summary] || '';
   field.oninput = () => {
     summary[field.dataset.summary] = field.value;
-    sessionStorage.setItem(storageKey+'-summary',JSON.stringify(summary));
+    try { sessionStorage.setItem(storageKey+'-summary',JSON.stringify(summary)); } catch { byId('progress').textContent='Penyimpanan tab penuh. Unduh hasil untuk menyimpannya.'; }
   };
 });
 let stop = false;
+let sequence = false;
 const scenario = byId('scenario');
 const example = byId('example');
 const promptField = byId('prompt');
@@ -55,19 +58,30 @@ function render() {
   const results = byId('results');
   results.replaceChildren();
   byId('download').disabled = !rows.length;
+  byId('downloadJson').disabled = !rows.length;
   for (const batch of groups(rows).reverse()) {
+    if (byId('resultFilter').value && batch[0].type !== byId('resultFilter').value) continue;
     if (batch[0].type === 'latency') {
-      const value = median(batch);
+      const value = median(batch), average = mean(batch);
       results.append(element('h3',value === null ? 'Median menunggu 5 respons Gemini yang berhasil' : 'Median 5 respons · '+value+' ms'));
     }
+    if (batch[0].type === 'latency' && mean(batch)!==null) results.append(element('p','Rata-rata '+mean(batch)+' ms. Target PRD rata-rata < 10.000 ms.'));
     for (const r of batch) {
       const card = element('article','');
       card.className = 'lab-panel result';
+      card.id = 'result-'+r.id;
       const token = n => n ?? '—';
       card.append(element('small',r.date+' WIB · '+filename(r)),element('h3',r.id+'. '+labels[r.type]),
         element('strong',r.prompt),element('p',r.answer),
         element('b',r.source+' · HTTP '+r.status+' · '+r.ms+' ms'+(r.model ? ' · '+r.model : '')),
         element('p','Token masuk '+token(r.tokens?.input)+' / keluar '+token(r.tokens?.output)+' / total '+token(r.tokens?.total)));
+      if (r.context) {
+        const context=document.createElement('details');
+        context.append(element('summary','Data usaha pada saat pengujian'),
+          element('pre',JSON.stringify(r.context,null,2)));
+        card.append(context);
+      }
+      if (r.attempts?.length) card.append(element('p','Percobaan provider: '+r.attempts.map(a=>a.model+' '+a.code+(a.called?'':' (tanpa panggilan API)')).join(', ')));
       if (['normal','ambiguous','outside'].includes(r.type)) {
         card.append(scoreField(r,'score','Relevansi'),scoreField(r,'structure','Struktur jawaban'));
       }
@@ -92,55 +106,64 @@ function render() {
     }
   }
 }
-byId('stop').onclick = () => { stop = true; };
+byId('resultFilter').onchange=render;
+byId('stop').onclick = () => { stop = true; sequence=false; };
 byId('trial').onsubmit = async event => {
   event.preventDefault();
   const type = scenario.value;
   const prompt = promptField.value.trim();
   if (!prompt || byId('run').disabled) return;
   const count = {latency:5,consistency:3}[type] || 1;
-  const batch = Date.now();
+  const batch = crypto.randomUUID();
   const simulation = ['missing','quota'].includes(type) ? type : '';
-  const controls = [scenario,example,promptField,byId('run'),byId('clear')];
+  const controls = [scenario,example,promptField,byId('run'),byId('clear'),byId('checkProvider'),byId('testModel'),byId('runBasics')];
   controls.forEach(c => c.disabled = true);
   stop = false;
-  byId('stop').hidden = count === 1;
+  byId('stop').hidden = count === 1 && !sequence;
   let done = 0;
   try {
     for (let i=1; i<=count && !stop; i++) {
       byId('progress').textContent = 'Memproses '+i+' dari '+count+'…';
-      const row = {id:rows.length+1, batch, type, prompt, date:new Date().toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'}), ok:false, status:'—'};
+      const row = {id:rows.length+1, batch, type, prompt, planned:count, timestamp:new Date().toISOString(), date:new Date().toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'}), ok:false, status:'—'};
       const start = performance.now();
       try {
-        const response = await fetch('/api/evaluasi',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:prompt,simulation})});
+        const response = await fetch('/api/evaluasi',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:prompt,simulation,model:byId('testModel').value}),signal:AbortSignal.timeout(45000)});
         row.status = response.status;
         const body = await response.json();
         row.ok = response.ok && body.success === true && body.data?.source === 'gemini';
         row.source = row.ok ? 'gemini' : body.source || 'Aplikasi';
+        row.context = body.data?.context || body.context;
+        row.attempts = body.data?.attempts || body.attempts || [];
+        row.code = body.code || '';
+        row.settings = body.data?.settings;
+        if (!row.ok) { row.tokens=body.tokens; row.model=body.model; }
         row.answer = row.ok ? body.data.reply : (body.code ? body.code+' · ' : '')+(body.message || 'Respons tidak valid.');
         if (row.ok) { row.model = body.data.model; row.tokens = body.data.tokens; }
       } catch {
         row.source = 'Koneksi';
-        row.answer = 'Respons server tidak diterima atau tidak dapat dibaca.';
+        row.code = 'CLIENT_CONNECTION';
+        row.answer = 'Respons server tidak diterima, melebihi batas tunggu browser, atau tidak dapat dibaca.';
       }
       row.ms = Math.round(performance.now()-start);
       rows.push(row);
       done++;
       save();
       render();
-      if (!row.ok && count > 1) break;
+      if (row.status === 401) stop=true;
     }
     byId('progress').textContent = done+' dari '+count+' percobaan tercatat. Periksa sumber dan status di bawah.';
   } finally {
     controls.forEach(c => c.disabled = false);
-    byId('stop').hidden = true;
+    byId('stop').hidden = !sequence;
   }
 };
 byId('download').onclick = () => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([report(rows,summary)],{type:'text/markdown;charset=utf-8'}));
   link.download = 'week13-tugas.md';
+  document.body.append(link);
   link.click();
+  link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
 byId('clear').onclick = () => {
@@ -150,3 +173,43 @@ byId('clear').onclick = () => {
   save(); render();
 };
 render();
+byId('runBasics').onclick=async()=>{
+  sequence=true;
+  for(const type of ['normal','ambiguous','outside']) {
+    for(const prompt of prompts[type].slice(0,3)) {
+      if(!sequence)break;
+      scenario.value=type;choose();promptField.value=prompt;
+      await byId('trial').onsubmit({preventDefault(){}});
+      if(rows.at(-1)?.status===401)sequence=false;
+    }
+    if(!sequence)break;
+  }
+  sequence=false;byId('stop').hidden=true;
+  byId('progress').textContent='Rangkaian dasar selesai atau dihentikan. Periksa hasil setiap skenario.';
+};
+
+byId('checkProvider').onclick = async function () {
+  this.disabled=true;
+  const status=byId('providerStatus');
+  status.textContent='Memeriksa daftar model Google...';
+  try {
+    const response=await fetch('/api/evaluasi/status',{signal:AbortSignal.timeout(12000)});
+    const body=await response.json();
+    if(!response.ok) throw new Error(body.message || 'Pemeriksaan gagal.');
+    const data=body.data;
+    byId('testModel').replaceChildren(new Option('Ikuti konfigurasi server dan model cadangan',''),
+      ...data.models.map(name=>new Option(name,name)));
+    status.textContent=data.models.length+' model terdaftar. Model server '+data.configured+
+      (data.models.includes(data.configured)?' terdaftar.':' tidak ditemukan dalam daftar.')+
+      (data.configured===data.fallback?' Model utama dan cadangan sama.':'')+
+      (data.truncated?' Daftar provider belum mencakup semua halaman.':'');
+  } catch(error) { status.textContent=error.message || 'Server tidak dapat dijangkau.'; }
+  finally { this.disabled=false; }
+};
+byId('downloadJson').onclick = () => {
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({schemaVersion:1,rows,summary},null,2)],{type:'application/json'}));
+  link.download='week13-hasil.json';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};

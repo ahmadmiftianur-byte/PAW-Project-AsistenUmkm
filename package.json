@@ -14,7 +14,9 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "test:database": "vitest run tests/database --config vitest.database.config.mjs",
-    "week12:evidence": "node scripts/capture-week12.js"
+    "week12:evidence": "node scripts/capture-week12.js",
+    "owner:reset": "node scripts/reset-owner.js",
+    "owner:recover": "node scripts/recover-owner.js"
   },
   "keywords": [
     "umkm",

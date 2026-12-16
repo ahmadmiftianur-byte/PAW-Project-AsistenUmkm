@@ -234,7 +234,7 @@ PENAMBAHAN AI PADA CHAT BOT:
 
 Sapaan, menu, harga produk, lokasi, jam buka, dan petunjuk reservasi dijawab menggunakan data PostgreSQL. Pertanyaan yang membutuhkan penyusunan jawaban diteruskan ke Gemini. Setiap model memiliki batas tunggu 15 detik, dengan maksimal dua model per pesan. Model yang mengalami kegagalan sementara diberi cooldown 30 detik, atau 60 detik untuk respons HTTP 429. Setelah itu model dapat dicoba kembali otomatis.
 
-Jika seluruh model gagal, chat mengembalikan bantuan terbatas dari data usaha. Permintaan deskripsi atau ide konten dapat menerima draf berbasis template yang diberi label. Draf ini perlu diedit sebelum digunakan. Respons menyertakan `source` dan `degraded` untuk membedakan pemulihan tersebut. Ketersediaan Gemini nyata dan hasil pengujian Vitest masih perlu diverifikasi pada lingkungan dengan akses jaringan.
+Jika seluruh model gagal, chat mengembalikan bantuan terbatas dari data usaha. Permintaan deskripsi atau ide konten dapat menerima draf berbasis template yang diberi label. Draf ini perlu diedit sebelum digunakan. Respons menyertakan `source` dan `degraded` untuk membedakan pemulihan tersebut. Hasil pengujian Gemini nyata dan batas ketersediaan layanan dicatat dalam laporan Week 13.
 
 ## Keamanan aplikasi Week 12
 
@@ -253,3 +253,31 @@ Perintah terakhir menyimpan respons HTML dari Supertest dengan model database da
 Lab ada di /demo dan memerlukan login pemilik. Demo raw HTML dan SQL rentan hanya aktif ketika ENABLE_VULN_DEMO=true, NODE_ENV bukan production, dan request berasal dari loopback. Raw HTML berada dalam iframe sandbox. Perbandingan SQL memakai tabel sementara dalam transaksi yang di-rollback. Nonaktifkan mode demo setelah praktikum.
 
 Untuk pengujian langsung, jalankan npm run dev dengan PostgreSQL aktif. Pada /demo/validasi-server-side terdapat tombol yang mengirim empat payload tidak valid ke endpoint produk dan memeriksa jumlah katalog sebelum–sesudah.
+
+## Evaluasi AI Week 13
+
+Masuk sebagai pemilik, lalu buka /evaluasi. Halaman ini memakai konteks usaha dari PostgreSQL dan memanggil Gemini untuk input yang lolos middleware. Percakapan baru digunakan pada setiap evaluasi.
+
+Gunakan Periksa model yang tersedia untuk memeriksa daftar model Google melalui backend. Pemilihan model di halaman ini berlaku pada permintaan evaluasi dan tidak mengganti API key atau konfigurasi chat umum.
+
+Tersedia sembilan skenario dasar, simulasi kunci kosong dan kuota 429, lima pengukuran latency, serta tiga pengujian konsistensi. Jawaban, sumber, model, snapshot katalog, dan metadata token disimpan dalam tab. Unduh JSON dan Markdown sebelum menutup tab.
+
+Median dan rata-rata keberhasilan memerlukan lima respons Gemini yang sebanding. Kegagalan tetap tercatat. Data token yang tidak tersedia tidak dianggap nol. Hasil simulasi dan unit test tidak menjadi bukti balasan Gemini nyata.
+
+Laporan berada di [tugas/week13-tugas.md](tugas/week13-tugas.md). Periksa bagian status agar hasil yang belum diverifikasi tidak dianggap selesai.
+
+## Pemulihan akun pemilik lokal
+
+Jika username dan password terlupa, hentikan server dengan Ctrl+C. Dari folder proyek jalankan:
+
+```powershell
+npm run owner:recover
+```
+
+Perintah ini menampilkan username akun yang tersimpan dan password baru yang dibuat acak. Jika akun belum ada, akun pemilik dibuat. Password lama diganti, sedangkan username yang sudah ada dan data usaha dipertahankan. Keduanya ditampilkan setelah database berhasil diperbarui. Simpan kredensial secara pribadi, lalu jalankan npm run dev dan login kembali. Kredensial tidak ditulis ke README atau berkas proyek.
+
+Untuk memilih sendiri password baru, tersedia npm run owner:reset dengan input yang disamarkan. Kedua perintah hanya dijalankan melalui terminal lokal dan tidak tersedia sebagai endpoint web.
+
+### Hasil evaluasi langsung, 15 Desember 2026
+
+[Laporan Week 13](tugas/week13-tugas.md) memuat screenshot asli, penilaian input, dua simulasi error, latency lima panggilan, perbandingan tiga jawaban dan token provider. Ekspor mentah 69 hasil tersedia di tugas/evidence/week13-hasil-nyata.json. Lima respons gemini-3.1-flash-lite berhasil dengan median 2.376 ms dan rata-rata 2.761 ms, tetapi ada pula BUSY, timeout dan model yang ditolak. Pilihan model pada evaluasi tidak mengubah konfigurasi chat umum. Periksa hasil aktual sebelum memilih model utama dan cadangan.

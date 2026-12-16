@@ -8,6 +8,7 @@ const errors = {
   BUSY: [503, 'Layanan AI sedang sibuk. Silakan coba beberapa saat lagi.'],
   NETWORK: [503, 'Koneksi ke layanan AI terganggu. Coba lagi nanti.'],
   EMPTY: [502, 'AI tidak mengirim jawaban lengkap. Coba perjelas pertanyaan Anda.'],
+  TRUNCATED: [502, 'Jawaban AI mencapai batas keluaran. Coba minta jawaban yang lebih singkat.'],
   PROVIDER: [502, 'Permintaan AI gagal. Silakan coba lagi atau hubungi pemilik.']
 };
 
