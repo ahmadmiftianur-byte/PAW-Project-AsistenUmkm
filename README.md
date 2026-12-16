@@ -2,28 +2,6 @@
 
 Platform katalog UMKM, reservasi slot layanan, kotak masuk eskalasi pelanggan, serta asisten AI berbasis Google Gemini (Express.js + EJS + PostgreSQL).
 
-## Pengujian Week 12
-Validasi Input Server-Side:
-<img width="1910" height="952" alt="image" src="https://github.com/user-attachments/assets/e182e852-a2ab-40af-9ae5-45a52e578cc2" />
-
-Sanitasi Input:
-<img width="1142" height="560" alt="image" src="https://github.com/user-attachments/assets/485e8336-a83f-496d-82a8-d4e6225b1525" />
-
-
-
-## Pengujian Week 11 (Vitest & Supertest)
-
-```powershell
-npm test
-npm run test:unit
-npm run test:integration
-npm run test:coverage
-```
-
-> Untuk detail laporan pengujian Week 11, lihat [tugas/week11-tugas.md](tugas/week11-tugas.md). Untuk laporan pengujian keamanan Week 12, lihat [tugas/week12-tugas.md](tugas/week12-tugas.md).
-
----
-
 # SahabatUMKM — PPAW Week 7
 
 Fondasi aplikasi web SahabatUMKM untuk praktikum integrasi frontend, REST API, dan middleware logger. Pada Week 7, fokus implementasi adalah dashboard sederhana, API status, API produk, dan logger. Fitur chatbot merupakan rencana pengembangan minggu berikutnya, bukan syarat endpoint Week 7.
@@ -235,6 +213,28 @@ PENAMBAHAN AI PADA CHAT BOT:
 Sapaan, menu, harga produk, lokasi, jam buka, dan petunjuk reservasi dijawab menggunakan data PostgreSQL. Pertanyaan yang membutuhkan penyusunan jawaban diteruskan ke Gemini. Setiap model memiliki batas tunggu 15 detik, dengan maksimal dua model per pesan. Model yang mengalami kegagalan sementara diberi cooldown 30 detik, atau 60 detik untuk respons HTTP 429. Setelah itu model dapat dicoba kembali otomatis.
 
 Jika seluruh model gagal, chat mengembalikan bantuan terbatas dari data usaha. Permintaan deskripsi atau ide konten dapat menerima draf berbasis template yang diberi label. Draf ini perlu diedit sebelum digunakan. Respons menyertakan `source` dan `degraded` untuk membedakan pemulihan tersebut. Hasil pengujian Gemini nyata dan batas ketersediaan layanan dicatat dalam laporan Week 13.
+
+## Pengujian Week 11 (Vitest & Supertest)
+
+```powershell
+npm test
+npm run test:unit
+npm run test:integration
+npm run test:coverage
+```
+
+> Untuk detail laporan pengujian Week 11, lihat [tugas/week11-tugas.md](tugas/week11-tugas.md). Untuk laporan pengujian keamanan Week 12, lihat [tugas/week12-tugas.md](tugas/week12-tugas.md).
+
+---
+
+## Pengujian Week 12
+Validasi Input Server-Side:
+<img width="1910" height="952" alt="image" src="https://github.com/user-attachments/assets/e182e852-a2ab-40af-9ae5-45a52e578cc2" />
+
+Sanitasi Input:
+<img width="1142" height="560" alt="image" src="https://github.com/user-attachments/assets/485e8336-a83f-496d-82a8-d4e6225b1525" />
+
+
 
 ## Keamanan aplikasi Week 12
 
