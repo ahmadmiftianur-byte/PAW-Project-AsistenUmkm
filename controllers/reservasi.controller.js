@@ -1,3 +1,4 @@
+const { sendTelegram } = require('../service/telegram.service');
 const ReservasiModel = require('../models/reservasi.model');
 const booking = require('../service/booking.service');
 
@@ -26,8 +27,31 @@ async function getReservasi(req, res) {
 /** Buat reservasi baru (POST /api/reservasi) — cek slot double booking (F-07) */
 async function createReservasi(req, res) {
   const result = await booking.book(req.body);
-  return res.status(result.status).json({ success: result.status === 201, ...result });
 
+  if (result.status === 201) {
+    const r = result.data;
+    const pesan = [
+      'RESERVASI BARU',
+      `Nomor: RSV-${r.id}`,
+      `Pelanggan: ${r.nama_pelanggan}`,
+      `Layanan: ${r.layanan}`,
+      `Tanggal: ${r.tanggal}`,
+      `Jam: ${String(r.jam).slice(0, 5)}`,
+      'Status: Berhasil disimpan'
+    ].join('\n');
+
+    try {
+      await sendTelegram(pesan);
+    } catch (error) {
+      // Telegram gagal tidak membatalkan reservasi yang sudah tersimpan.
+      console.error('[TELEGRAM] Notifikasi reservasi gagal:', error.message);
+    }
+  }
+
+  return res.status(result.status).json({
+    success: result.status === 201,
+    ...result
+  });
 }
 
 /** Update status reservasi (PATCH /api/reservasi/:id/status) */

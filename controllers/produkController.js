@@ -1,6 +1,7 @@
 const produkModel = require('../models/produkModel');
 const { trimText } = require('../utils/sanitize');
 const { validateProduct: validasiProduk } = require('../utils/validateProduct');
+const { sendTelegram } = require('../service/telegram.service');
 function validasiId(id) { return /^\d+$/.test(String(id)) && Number(id) > 0 && Number(id) <= 2147483647; }
 
 async function getProduk(req, res) {
@@ -38,8 +39,26 @@ async function updateProduk(req, res) {
   }
   const { errors, data } = validasiProduk(req.body);
   if (errors.length) return res.status(400).json({ success: false, message: 'Validasi gagal.', errors });
+  const sebelumnya = await produkModel.getById(Number(req.params.id));
+  if (!sebelumnya) return res.status(404).json({ success: false, message: 'Produk tidak ditemukan.' });
   const produk = await produkModel.update(Number(req.params.id), data);
   if (!produk) return res.status(404).json({ success: false, message: 'Produk tidak ditemukan.' });
+
+  if (Number(produk.stok) < Number(sebelumnya.stok)) {
+    const pesan = [
+      'STOK PRODUK BERKURANG',
+      `Produk: ${produk.nama}`,
+      `Stok sebelumnya: ${sebelumnya.stok}`,
+      `Stok sekarang: ${produk.stok}`,
+    ].join('\n');
+    try {
+      await sendTelegram(pesan);
+    } catch (error) {
+      // Pembaruan stok sudah tersimpan; kegagalan Telegram tidak membatalkannya.
+      console.error('[TELEGRAM] Notifikasi perubahan stok gagal:', error.message);
+    }
+  }
+
   return res.json({ success: true, message: 'Produk berhasil diperbarui.', data: produk });
 }
 

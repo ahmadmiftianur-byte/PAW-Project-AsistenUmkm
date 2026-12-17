@@ -1,4 +1,5 @@
 require('dotenv').config();
+const { mulaiPolling } = require('./bot/telegram.bot');
 
 const express = require('express');
 const path = require('path');
@@ -39,6 +40,7 @@ app.use(errorHandler);
 if (require.main === module) {
   db.query('SELECT NOW() AS waktu')
     .then(() => {
+      mulaiPolling();
       console.log('[DATABASE] Berhasil terhubung ke PostgreSQL.');
       app.listen(config.port, () => {
         console.log(`${config.appName} berjalan di http://localhost:${config.port}`);
